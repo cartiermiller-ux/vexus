@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   'use strict';
   if (window.__vexusPlatformVideo) return;
   window.__vexusPlatformVideo = true;
@@ -23,12 +23,27 @@
     return /Top Gainers|All Cryptos|Spot Markets|漲幅榜|涨幅榜|所有幣種|所有币种|幣幣行情|币币行情/.test(t) || (location.hash || '').indexOf('/market') >= 0;
   }
 
+  // 把平台视频固定放在「市场大图视频(#vexus-market-hero)」正下方；
+  // 若大图还没插入，则先放到 .view 末尾，等大图出现后再移动。
+  function place(sec) {
+    var hero = document.getElementById('vexus-market-hero');
+    if (hero && hero.parentNode) {
+      if (hero.nextElementSibling !== sec) {
+        hero.parentNode.insertBefore(sec, hero.nextSibling);
+      }
+      return;
+    }
+    var view = document.querySelector('.view');
+    if (view && sec.parentNode !== view) view.appendChild(sec);
+  }
+
   function ensure() {
     if (!isMarket()) return;
-    if (document.getElementById('vexus-platform-video')) return;
+    var sec = document.getElementById('vexus-platform-video');
+    if (sec) { place(sec); return; }
     var view = document.querySelector('.view');
     if (!view) return;
-    var sec = document.createElement('section');
+    sec = document.createElement('section');
     sec.id = 'vexus-platform-video';
     sec.innerHTML =
       '<video muted loop playsinline autoplay preload="metadata" crossorigin="anonymous" ' +
@@ -39,6 +54,7 @@
       '</video><div class="vp-shade"></div>' +
       '<div class="vp-caption"><strong>Trade the world, in one platform</strong><span>VEXUS · Global markets, 24/7</span></div>';
     view.appendChild(sec);
+    place(sec);
     var v = sec.querySelector('video');
     v.play && v.play().catch(function () {});
   }
