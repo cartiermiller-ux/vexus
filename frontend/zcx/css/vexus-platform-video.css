@@ -1,0 +1,28 @@
+/* 2026-11-29 market platform video: full width, no whitespace, seamless under hero */
+#vexus-platform-video {
+  position: relative !important;
+  z-index: 3 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #0b0914 !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+#vexus-platform-video video {
+  display: block !important;
+  width: 100% !important;
+  height: 100vh !important;
+  min-height: 600px !important;
+  object-fit: cover !important;
+}
+@media (max-width: 700px) {
+  #vexus-platform-video video {
+    height: 480px !important;
+    min-height: 480px !important;
+  }
+}
