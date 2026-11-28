@@ -1,0 +1,18 @@
+# ============================================================================
+# Vexus 邮件发件人显示名称统一为 Vexus（2026-11-29）
+# 适用：本机 Postfix 中继（vexus 应用 -> 127.0.0.1:2526 -> smtp.gmail.com）
+# 效果：验证码/通知邮件的发件人由 "noreply" 显示为 "Vexus"
+# 实测：队列头 From: Vexus <noreply@vexus.us.com>
+#
+# 部署步骤（root）：
+#   1) 把本文末规则追加到 /etc/postfix/header_checks
+#   2) postconf -e 'header_checks = regexp:/etc/postfix/header_checks'
+#   3) postfix check && postfix reload
+#
+# 回滚：
+#   postconf -e 'header_checks ='
+#   postfix reload
+# ============================================================================
+
+# 应用要求：发件人显示名称统一为 Vexus
+/^From:.*noreply@(vexus|phemex)\.us\.com.*/ REPLACE From: Vexus <noreply@vexus.us.com>
