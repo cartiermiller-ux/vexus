@@ -127,9 +127,9 @@
     hero.id = 'vexus-market-hero';
     hero.innerHTML =
       '<video muted loop playsinline autoplay preload="metadata" crossorigin="anonymous">' +
-      '<source src="https://static.tradingview.com/static/bundles/earth.hvc1.8b593d5a601c93b15aa1.mp4" type="video/mp4;codecs=hvc1.1.0.L150.b0">' +
-      '<source src="https://static.tradingview.com/static/bundles/earth.a31bd806ce06fca5ae44.webm" type="video/webm">' +
-      '<source src="https://static.tradingview.com/static/bundles/earth.avc1.f6a145c79bffd1ef7941.mp4" type="video/mp4;codecs=avc1">' +
+      '' +
+      '<source src="/media/earth.webm" type="video/webm">' +
+      '<source src="/media/earth.avc1.mp4" type="video/mp4">' +
       '</video>' +
       '<div class="vmh-mask"></div>' +
       '<div class="vmh-copy"><div class="vmh-eyebrow">VEXUS · GLOBAL MARKETS</div>' +

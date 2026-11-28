@@ -1,0 +1,15 @@
+/* verify 页面（注册后邮箱/手机验证码绑定页）布局样式
+   缺失原因：构建产物中该页面的 CSS chunk（原 verify.a1c497a7.css）未随 wap 站部署，
+   页面只剩全局样式，导致内容全部挤在左上角。
+   这里按应用现有页面（forget/register）的 rem 规范补齐，不改模板、不加多余 UI。 */
+.verify{width:100%;box-sizing:border-box;padding:1.875rem;font-size:1.625rem;background:#0b0d2c;min-height:100vh}
+.verify .top{padding-top:1.125rem;display:flex;justify-content:space-between;position:relative}
+.verify .top .logo{width:3.25rem;height:3.25rem;margin-top:.625rem;cursor:pointer}
+.verify .content{padding-top:1rem}
+.verify .content .title{font-size:3.25rem;font-weight:700;line-height:3.75rem;margin-top:2.5rem;margin-bottom:2rem;color:#fff}
+.verify .content p{color:#868c9a;font-size:1.5rem;line-height:2.25rem;margin:0 0 2.5rem;word-break:break-word}
+.verify .iptbox{height:5.5rem;margin-top:1.125rem;padding:0 1.375rem;display:flex;justify-content:space-between;align-items:center;border-radius:.625rem;background:#15183c;box-sizing:border-box}
+.verify .iptbox input{flex:1;min-width:0;height:100%;border:none;background:transparent;color:#fff;font-size:1.625rem;outline:none;padding:0}
+.verify .iptbox input::placeholder{color:#637381}
+.verify .iptbox span{color:#9f82ff;font-size:1.5rem;line-height:1.75rem;white-space:nowrap;margin-left:1.25rem;cursor:pointer}
+.verify .btn{height:6.375rem;line-height:6.375rem;border-radius:.625rem;font-size:2rem;font-family:Inter;font-weight:500;color:#fff;text-align:center;margin-top:2.375rem;cursor:pointer}

@@ -25,6 +25,7 @@
     store.quotes = data.quotes;
     store.time = data.time || Math.floor(Date.now() / 1000);
     store.connected = true;
+    if (window.VexusRealtime) window.VexusRealtime.quotes = store.quotes;
     dispatch();
   }
 

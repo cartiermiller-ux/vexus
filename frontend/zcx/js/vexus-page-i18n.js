@@ -22,7 +22,6 @@
     if (!p) return;
     var tag = p.nodeName;
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA') return;
-    if (p.closest && p.closest('[data-i18n]')) return;
     var raw = node.nodeValue;
     var key = raw.trim();
     if (!key || !map[key]) return;

@@ -126,3 +126,7 @@
   0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.96)}
   50%{opacity:.9;transform:translate(-50%,-50%) scale(1.04)}
 }
+/* Keep mega panels inside the viewport; align under the menu item instead of centering off-screen. */
+.dropdown-content.vexus-mega-wrap{left:0!important;right:auto!important;transform:none!important}
+.vexus-mega{max-width:calc(100vw - 24px);box-sizing:border-box}
+@media(max-width:760px){.vexus-mega{width:calc(100vw - 24px)!important;grid-template-columns:1fr!important;gap:10px!important;padding:14px!important}}

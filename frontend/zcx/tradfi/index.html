@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -43,13 +43,13 @@ a{color:inherit;text-decoration:none}
     <a class="active" href="/tradfi/">TradFi</a>
     <a href="/#/promote">福利中心</a>
   </nav>
-  <div class="vx-user">全球指数 / 外汇 / 商品 / 黄金</div>
+  <div class="vx-user">全球指数 / 商品 / 黄金</div>
 </header>
 <main class="vx-wrap">
   <div class="vx-title">
     <div>
       <h1>全球传统金融市场</h1>
-      <p>TradFi 行情由 TradingView 官方 Widget 提供，覆盖指数、外汇、大宗商品、黄金与美股</p>
+      <p>TradFi 行情由 TradingView 官方 Widget 提供，覆盖指数、大宗商品、黄金与美股</p>
     </div>
   </div>
 
@@ -58,8 +58,6 @@ a{color:inherit;text-decoration:none}
     <button class="vx-tab" data-symbol="FOREXCOM:SPXUSD" data-name="标普500">标普500</button>
     <button class="vx-tab" data-symbol="FOREXCOM:NSXUSD" data-name="纳斯达克100">纳指</button>
     <button class="vx-tab" data-symbol="FOREXCOM:DJI" data-name="道琼斯">道指</button>
-    <button class="vx-tab" data-symbol="FX:EURUSD" data-name="欧元/美元">EUR/USD</button>
-    <button class="vx-tab" data-symbol="FX:USDJPY" data-name="美元/日元">USD/JPY</button>
     <button class="vx-tab" data-symbol="TVC:USOIL" data-name="WTI 原油">原油</button>
     <button class="vx-tab" data-symbol="NASDAQ:AAPL" data-name="苹果 AAPL">美股</button>
   </div>
@@ -106,15 +104,6 @@ a{color:inherit;text-decoration:none}
             ]
           },
           {
-            "title": "外汇",
-            "symbols": [
-              {"s":"FX:EURUSD","d":"EUR/USD"},
-              {"s":"FX:GBPUSD","d":"GBP/USD"},
-              {"s":"FX:USDJPY","d":"USD/JPY"},
-              {"s":"FX:AUDUSD","d":"AUD/USD"}
-            ]
-          },
-          {
             "title": "商品",
             "symbols": [
               {"s":"OANDA:XAUUSD","d":"黄金"},
@@ -140,7 +129,7 @@ a{color:inherit;text-decoration:none}
 
   <div class="vx-foot">
     行情数据由 TradingView 官方免费 Widget 提供；如所在网络无法加载，请检查网络或稍后重试。<br>
-    外汇/商品/指数仅供行情展示，不构成投资建议。
+    商品/指数仅供行情展示，不构成投资建议。
   </div>
 </main>
 <script src="https://s3.tradingview.com/tv.js"></script>
@@ -177,8 +166,12 @@ a{color:inherit;text-decoration:none}
   createChart();
 })();
 </script>
+<script id="vexus-lang-boot">
+(function(){var S=['zh-CN','zh-TW','en','ja','ko','fr','de','it','es','pt','ru','ar','tr','vi','th'],PC={'zh-TW':'cht','ja':'jp'},WAP={'zh-TW':'CN','ja':'Japanese','ko':'Korean'},PCN=['zh-CN','zh-TW','en','fr','de','it','ja','ko'],WAPN=['zh-CN','zh-TW','en','fr','de','es','th','ja','ko'],FP={'cht':'zh-TW','jp':'ja','cn':'zh-CN','CN':'zh-TW','Japanese':'ja','Korean':'ko'},c=localStorage.getItem('vexusLang');if(!c||S.indexOf(c)<0){var a=localStorage.getItem('localLan')||'',b=localStorage.getItem('lang')||'';c=FP[a]||FP[b]||'';if(!c)c=S.indexOf(a)>=0?a:(S.indexOf(b)>=0?b:'en');}if(S.indexOf(c)<0)c='en';localStorage.setItem('vexusLang',c);localStorage.setItem('localLan',PC[c]||(PCN.indexOf(c)>=0?c:'en'));localStorage.setItem('lang',WAP[c]||(WAPN.indexOf(c)>=0?c:'en'));window.__vexusLang=c;window.__vexusPlatform='pc';})();
+</script>
 <script src="/js/i18next.min.js"></script>
-<script src="/js/vexus-i18n.js?v=20261230"></script>
-<script src="/js/vexus-page-i18n.js?v=20261236"></script>
+<script src="/js/vexus-i18n.js?v=20261231"></script>
+<script src="/js/vexus-page-i18n.js?v=20261237"></script>
+<script src="/js/vexus-auto-i18n.js?v=20261123"></script>
 </body>
 </html>

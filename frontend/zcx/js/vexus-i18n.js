@@ -21,12 +21,18 @@
   }
 
   function vueLang(code) {
-    if (VUE_SUPPORTED.indexOf(code) >= 0) {
-      if (code === 'zh-TW') return 'cht';
-      if (code === 'ja') return 'jp';
-      return code;
-    }
-    return 'en';
+    if (code === 'zh-TW') return 'CN';
+    if (code === 'ja') return 'Japanese';
+    if (code === 'ko') return 'Korean';
+    return code;
+  }
+
+  function rememberLang(code) {
+    var mapped = vueLang(code);
+    localStorage.setItem('vexusLang', code);
+    localStorage.setItem('localLan', mapped);
+    localStorage.setItem('lang', JSON.stringify(mapped));
+    location.reload();
   }
 
   function fetchLocale(code) {
@@ -41,6 +47,7 @@
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var key = el.getAttribute('data-i18n');
       var text = window.i18next.t(key);
+      if (!text || text === key) return; /* 缺失词条时保留原文，交给兜底翻译层处理 */
       if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
         el.setAttribute('placeholder', text);
       } else {
@@ -65,9 +72,7 @@
       item.onmouseenter = function () { item.style.background = 'rgba(124,92,255,.18)'; };
       item.onmouseleave = function () { item.style.background = code === currentLang() ? 'rgba(124,92,255,.28)' : 'transparent'; };
       item.onclick = function () {
-        localStorage.setItem('vexusLang', code);
-        localStorage.setItem('localLan', vueLang(code));
-        location.reload();
+        rememberLang(code);
       };
       panel.appendChild(item);
     });
@@ -95,45 +100,14 @@
     }, true);
     return true;
   }
+  function createLanguageSelect() {
+    /* 不再插入浮动语言下拉，避免挡住客服/设置按钮；语言切换走账户设置或原生入口 */
+    var old = document.getElementById('vexus-lang-select');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
   function addSelector() {
-    if (document.getElementById('vexus-lang-select')) return;
-    if (document.getElementById('app')) {
-      if (bindNativeLanguage()) return;
-      var tries = 0;
-      var timer = setInterval(function () {
-        tries++;
-        if (bindNativeLanguage() || tries > 50) clearInterval(timer);
-      }, 200);
-      return;
-    }
-    var sel = document.createElement('select');
-    sel.id = 'vexus-lang-select';
-    sel.setAttribute('aria-label', 'Language');
-    SUPPORTED.forEach(function (code) {
-      var o = document.createElement('option');
-      o.value = code;
-      o.textContent = LABELS[code];
-      sel.appendChild(o);
-    });
-    sel.value = currentLang();
-    sel.style.cssText = 'height:30px;margin-left:10px;padding:0 6px;border-radius:7px;border:1px solid rgba(255,255,255,.22);' +
-      'background:rgba(20,16,38,.75);color:#fff;font-size:12px;outline:none;cursor:pointer;max-width:118px';
-    sel.addEventListener('change', function () {
-      var code = sel.value;
-      localStorage.setItem('vexusLang', code);
-      localStorage.setItem('localLan', vueLang(code));
-      location.reload();
-    });
-    var right = document.querySelector('.right-page-header');
-    if (right) {
-      right.insertBefore(sel, right.firstChild);
-    } else {
-      sel.style.position = 'fixed';
-      sel.style.top = '10px';
-      sel.style.right = '12px';
-      sel.style.zIndex = '10000';
-      document.body.appendChild(sel);
-    }
+    createLanguageSelect();
   }
 
   function init() {
@@ -164,9 +138,7 @@
           t: function (k, o) { return window.i18next.t(k, o); },
           lang: lang,
           setLang: function (code) {
-            localStorage.setItem('vexusLang', code);
-            localStorage.setItem('localLan', vueLang(code));
-            location.reload();
+            rememberLang(code);
           }
         };
         applyToDom();

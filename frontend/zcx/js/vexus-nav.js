@@ -12,17 +12,32 @@ function vexusIconSvg(name) {
 
   var lang = localStorage.getItem('localLan') || 'en';
   var zh = lang === 'zh-CN' || lang === 'CN' || lang === 'cht';
-  var L = zh ? {
-    buy: '买币', futures: '合约', stocks: '股票', community: '币圈', ai: 'AI',
-    more: '更多', tradfi: 'TradFi', rewards: '福利中心', earn: '理财', mining: '矿池锁仓',
-    spot: '现货交易', flash: '闪兑', c2c: 'C2C', fund: '基金理财', promote: '推广中心',
-    soon: '该板块正在开发中，敬请期待'
-  } : {
-    buy: 'Buy Crypto', futures: 'Futures', stocks: 'Stocks', community: 'Community', ai: 'AI',
-    more: 'More', tradfi: 'TradFi', rewards: 'Rewards', earn: 'Earn', mining: 'Mining Pool',
-    spot: 'Spot', flash: 'Flash Exchange', c2c: 'C2C', fund: 'Fund Management', promote: 'Promotion',
-    soon: 'This module is under development'
+  var __navLang = (function () {
+    var code = localStorage.getItem('vexusLang');
+    if (!code) {
+      var l = localStorage.getItem('localLan') || 'en';
+      code = l === 'cht' ? 'zh-TW' : (l === 'jp' ? 'ja' : (l === 'CN' ? 'zh-CN' : l));
+    }
+    return code || 'en';
+  })();
+  var NAV_TEXT = {
+    'zh-CN': {buy:'买币',futures:'合约',stocks:'股票',community:'币圈',ai:'AI',more:'更多',tradfi:'TradFi',rewards:'福利中心',earn:'理财',mining:'矿池锁仓',spot:'现货交易',flash:'闪兑',c2c:'C2C',fund:'基金理财',promote:'推广中心',soon:'该板块正在开发中，敬请期待'},
+    'zh-TW': {buy:'買幣',futures:'合約',stocks:'股票',community:'幣圈',ai:'AI',more:'更多',tradfi:'TradFi',rewards:'福利中心',earn:'理財',mining:'礦池鎖倉',spot:'現貨交易',flash:'閃兌',c2c:'C2C',fund:'基金理財',promote:'推廣中心',soon:'該板塊正在開發中，敬請期待'},
+    'en': {buy:'Buy Crypto',futures:'Futures',stocks:'Stocks',community:'Community',ai:'AI',more:'More',tradfi:'TradFi',rewards:'Rewards',earn:'Earn',mining:'Mining Pool',spot:'Spot',flash:'Flash Exchange',c2c:'C2C',fund:'Fund Management',promote:'Promotion',soon:'This module is under development'},
+    'ja': {buy:'暗号資産を購入',futures:'先物',stocks:'株式',community:'コミュニティ',ai:'AI',more:'もっと見る',tradfi:'伝統金融',rewards:'報酬',earn:'運用',mining:'マイニングプール',spot:'現物取引',flash:'フラッシュ交換',c2c:'C2C',fund:'ファンド運用',promote:'プロモーション',soon:'この機能は開発中です'},
+    'ko': {buy:'암호화폐 구매',futures:'선물',stocks:'주식',community:'커뮤니티',ai:'AI',more:'더보기',tradfi:'전통금융',rewards:'리워드',earn:'운용',mining:'마이닝 풀',spot:'현물 거래',flash:'플래시 교환',c2c:'C2C',fund:'펀드 운용',promote:'프로모션',soon:'이 기능은 개발 중입니다'},
+    'fr': {buy:'Acheter crypto',futures:'Futures',stocks:'Actions',community:'Communauté',ai:'IA',more:'Plus',tradfi:'TradFi',rewards:'Récompenses',earn:'Gains',mining:'Pool minier',spot:'Spot',flash:'Échange rapide',c2c:'C2C',fund:'Gestion de fonds',promote:'Promotion',soon:'Ce module est en développement'},
+    'de': {buy:'Krypto kaufen',futures:'Futures',stocks:'Aktien',community:'Community',ai:'KI',more:'Mehr',tradfi:'TradFi',rewards:'Prämien',earn:'Verdienen',mining:'Mining-Pool',spot:'Spot',flash:'Flash-Tausch',c2c:'C2C',fund:'Fondsverwaltung',promote:'Promotion',soon:'Dieses Modul ist in Entwicklung'},
+    'it': {buy:'Compra crypto',futures:'Futures',stocks:'Azioni',community:'Community',ai:'IA',more:'Altro',tradfi:'TradFi',rewards:'Premi',earn:'Guadagna',mining:'Mining Pool',spot:'Spot',flash:'Scambio rapido',c2c:'C2C',fund:'Gestione fondi',promote:'Promozione',soon:'Questo modulo è in sviluppo'},
+    'es': {buy:'Comprar cripto',futures:'Futuros',stocks:'Acciones',community:'Comunidad',ai:'IA',more:'Más',tradfi:'TradFi',rewards:'Recompensas',earn:'Ganar',mining:'Mining Pool',spot:'Spot',flash:'Intercambio rápido',c2c:'C2C',fund:'Gestión de fondos',promote:'Promoción',soon:'Este módulo está en desarrollo'},
+    'pt': {buy:'Comprar cripto',futures:'Futuros',stocks:'Ações',community:'Comunidade',ai:'IA',more:'Mais',tradfi:'TradFi',rewards:'Recompensas',earn:'Ganhar',mining:'Mining Pool',spot:'Spot',flash:'Troca rápida',c2c:'C2C',fund:'Gestão de fundos',promote:'Promoção',soon:'Este módulo está em desenvolvimento'},
+    'ru': {buy:'Купить крипту',futures:'Фьючерсы',stocks:'Акции',community:'Сообщество',ai:'ИИ',more:'Ещё',tradfi:'TradFi',rewards:'Награды',earn:'Заработок',mining:'Майнинг-пул',spot:'Спот',flash:'Быстрый обмен',c2c:'C2C',fund:'Управление фондом',promote:'Промо',soon:'Модуль в разработке'},
+    'ar': {buy:'شراء العملات',futures:'العقود الآجلة',stocks:'الأسهم',community:'المجتمع',ai:'الذكاء الاصطناعي',more:'المزيد',tradfi:'التمويل التقليدي',rewards:'المكافآت',earn:'الأرباح',mining:'تجميع التعدين',spot:'التداول الفوري',flash:'التبادل السريع',c2c:'C2C',fund:'إدارة الأموال',promote:'الترويج',soon:'هذه الوحدة قيد التطوير'},
+    'tr': {buy:'Kripto al',futures:'Vadeli',stocks:'Hisse',community:'Topluluk',ai:'Yapay Zeka',more:'Daha fazla',tradfi:'TradFi',rewards:'Ödüller',earn:'Kazan',mining:'Madencilik Havuzu',spot:'Spot',flash:'Hızlı Takas',c2c:'C2C',fund:'Fon Yönetimi',promote:'Promosyon',soon:'Bu modül geliştiriliyor'},
+    'vi': {buy:'Mua crypto',futures:'Hợp đồng tương lai',stocks:'Cổ phiếu',community:'Cộng đồng',ai:'AI',more:'Thêm',tradfi:'TradFi',rewards:'Phần thưởng',earn:'Kiếm tiền',mining:'Mining Pool',spot:'Spot',flash:'Trao đổi nhanh',c2c:'C2C',fund:'Quản lý quỹ',promote:'Khuyến mãi',soon:'Mô-đun này đang phát triển'},
+    'th': {buy:'ซื้อคริปโต',futures:'ฟิวเจอร์ส',stocks:'หุ้น',community:'คอมมูนิตี้',ai:'AI',more:'เพิ่มเติม',tradfi:'TradFi',rewards:'รางวัล',earn:'สร้างรายได้',mining:'Mining Pool',spot:'สปอต',flash:'แลกเปลี่ยนด่วน',c2c:'C2C',fund:'จัดการกองทุน',promote:'โปรโมชั่น',soon:'โมดูลนี้อยู่ระหว่างการพัฒนา'}
   };
+  var L = NAV_TEXT[__navLang] || NAV_TEXT['en'];
 
   function mark(el) {
     el.setAttribute('data-v-33877ad3', '');
@@ -62,11 +77,11 @@ function vexusIconSvg(name) {
 
   var TRADE_MENU = [
     { title: zh ? '基础交易' : 'Basic', items: [
-      { t: zh ? '现货交易' : 'Spot', d: zh ? '代币兑换，零费用，无滑点' : 'Token exchange, zero fee, no slippage', i: '现', go: '/trade/btc' },
+      { t: zh ? '现货交易' : 'Spot', d: zh ? '代币兑换，零费用，无滑点' : 'Token exchange, zero fee, no slippage', i: '现', go: '/quotes/btc?RouterName=SpotGoods' },
       { t: zh ? '交割合约' : 'Delivery Futures', d: zh ? '简单操作，专业交易' : 'Simple and professional trading', i: '交割', go: '/trade/btc?RouterName=delivery' },
       { t: zh ? '永续合约' : 'Perpetual Futures', d: zh ? '数字货币，专业交易' : 'Digital currency trading', i: '永续', go: '/trade/btc?RouterName=sustainable' },
       { t: '打金狗', d: zh ? '查看链上代币行情' : 'On-chain token market', i: '链', go: '/market' },
-      { t: '杠杆交易', d: zh ? '了解杠杆现货交易' : 'Leveraged spot trading', i: '杠', go: '/trade/btc' },
+      { t: '杠杆交易', d: zh ? '了解杠杆现货交易' : 'Leveraged spot trading', i: '杠', go: '/quotes/btc?RouterName=SpotGoods' },
       { t: '闪兑与定投', d: zh ? '查看币种兑换报价' : 'Convert and auto-invest', i: '闪', go: '/exchange' },
       { t: 'ETF', d: zh ? '查看杠杆 ETF 产品' : 'Leveraged ETF products', i: 'ETF', href: '/tradfi/' },
       { t: '盘前交易', d: zh ? '了解上市前交易' : 'Pre-market trading', i: '盘', href: '/stocks/global/' }
@@ -96,11 +111,9 @@ function vexusIconSvg(name) {
 
   var TRADFI_MENU = [
     { title: 'TradFi', items: [
-      { t: zh ? '外汇' : 'Forex', d: zh ? '全球主要货币对模拟交易' : 'Major FX pairs paper trading', i: 'FX', href: '/tradfi/forex/' },
       { t: zh ? '全球指数' : 'Global Indices', d: zh ? '美股/港股/欧洲主要指数' : 'US, HK and Europe indices', i: '指数', href: '/tradfi/' },
       { t: zh ? '大宗商品' : 'Commodities', d: zh ? '黄金、原油等商品行情' : 'Gold, oil and commodities', i: '商品', href: '/tradfi/' },
       { t: zh ? '黄金' : 'Gold', d: zh ? '现货黄金与贵金属' : 'Spot gold and metals', i: '金', href: '/tradfi/' },
-      { t: zh ? '美股' : 'US Stocks', d: zh ? '美股市场热门标的' : 'Popular US equities', i: 'US', href: '/stocks/' },
       { t: zh ? '市场资讯' : 'Market News', d: zh ? '全球市场新闻与数据' : 'Global market news and data', i: '讯', href: '/news/' }
     ]}
   ];
@@ -264,24 +277,14 @@ function vexusIconSvg(name) {
     var left = header.querySelector('.left-page-header');
     var right = header.querySelector('.right-page-header');
 
-    // buy crypto before Markets
-    var buy = item(L.buy);
-    buy.querySelector('.dropbtn').addEventListener('click', function () { go('/purchase'); });
-    if (first) header.insertBefore(buy, first); else if (left) header.insertBefore(buy, left); else header.appendChild(buy);
-
     // futures / stocks after Transaction
     var futures = item(L.futures, 'vexus-mega-drop');
     futures.querySelector('.dropbtn').insertAdjacentHTML('beforeend', '<span class="icon-arrow-down"></span>');
     attachMega(futures, FUTURES_MENU, true);
-    var stocks = item(L.stocks, 'vexus-mega-drop');
-    stocks.querySelector('.dropbtn').insertAdjacentHTML('beforeend', '<span class="icon-arrow-down"></span>');
-    attachMega(stocks, STOCKS_MENU, true);
-    if (transaction && transaction.nextSibling) {
-      header.insertBefore(stocks, transaction.nextSibling);
-      header.insertBefore(futures, stocks);
+    if (transaction) {
+      header.insertBefore(futures, transaction.nextSibling);
     } else {
       header.appendChild(futures);
-      header.appendChild(stocks);
     }
     // Replace the existing Transaction dropdown with the full two-column menu
     attachMega(transaction, TRADE_MENU, false);
@@ -294,21 +297,13 @@ function vexusIconSvg(name) {
     var community = item(L.community, 'vexus-mega-drop');
     community.querySelector('.dropbtn').insertAdjacentHTML('beforeend', '<span class="icon-arrow-down"></span>');
     attachMega(community, COMMUNITY_MENU, true);
-    var ai = item(L.ai, 'vexus-nav-ai vexus-mega-drop');
-    ai.querySelector('.dropbtn').insertAdjacentHTML('beforeend', '<span class="icon-arrow-down"></span>');
-    attachMega(ai, AI_MENU, true);
-
     var tradfi = item(L.tradfi, 'vexus-mega-drop');
     tradfi.querySelector('.dropbtn').insertAdjacentHTML('beforeend', '<span class="icon-arrow-down"></span>');
     attachMega(tradfi, TRADFI_MENU, true);
-    var rewards = item(L.rewards, 'vexus-mega-drop');
-    rewards.querySelector('.dropbtn').insertAdjacentHTML('beforeend', '<span class="icon-arrow-down"></span>');
-    attachMega(rewards, WELFARE_MENU, true);
-
-    [earn, community, ai, tradfi, rewards].forEach(function (el) {
+    [earn, community, tradfi].forEach(function (el) {
       if (left) header.insertBefore(el, left); else header.appendChild(el);
     });
-    [transaction, futures, stocks, earn, community, ai, tradfi, rewards].forEach(bindClickMenu);
+    [transaction, futures, earn, community, tradfi].forEach(bindClickMenu);
     if (!window.__vexusNavOutsideBound) {
       window.__vexusNavOutsideBound = true;
       document.addEventListener('click', function (e) {
@@ -344,4 +339,198 @@ function vexusIconSvg(name) {
   });
   var root = document.getElementById('app') || document.body;
   mo.observe(root, { childList: true, subtree: true });
+
+  /* Japanese menu translation layer: keeps the existing menu structure,
+     only translates text nodes so no layout/logic is changed. */
+  var JA_MENU = {
+    'Basic':'ベーシック','Advanced':'アドバンス','Futures':'先物','Stocks':'株式','Earn':'運用','Community':'コミュニティ','Rewards':'報酬','TradFi':'伝統金融','AI':'AI',
+    'Spot':'現物取引','Delivery Futures':'交割先物','Perpetual Futures':'永久先物','Leveraged spot trading':'レバレッジ現物取引','Pre-market trading':'プレマーケット取引',
+    '打金狗':'オンチェーントークン','挖金狗':'オンチェーントークン','杠杆交易':'レバレッジ取引','闪兑与定投':'フラッシュ交換と定期積立','盘前交易':'プレマーケット',
+    'Vexus Web3':'Vexus Web3','Trading Bot':'トレーディングボット','跟单':'コピートレード','跨所交易':'クロス取引','OTC 银行转账':'OTC銀行振込','OTC RFQ':'OTC RFQ',
+    '合约':'先物','CFD 合约':'CFD先物','事件合约':'イベント契約','期权':'オプション','统一账户':'統合口座','合约入门':'先物入門','合约活动':'先物キャンペーン','模拟交易':'ペーパートレード',
+    'CFD':'CFD','US Stocks':'米国株','HK Stocks':'香港株','KR Stocks':'韓国株','JP Stocks':'日本株','Stock Futures':'株価先物','Stock Campaigns':'株式キャンペーン','Tokenized Stocks':'トークン化株式','IPO Access':'IPOアクセス',
+    'DeFi 借贷':'DeFi貸付','Portfolio':'ポートフォリオ','Fund Management':'ファンド運用','Mining Pool':'マイニングプール',
+    'More News':'その他のニュース','Charity':'チャリティ','C2C':'C2C','Market News':'市場ニュース',
+    'AI Support':'AIサポート','Invite Friends':'友達招待','Futures Guide':'先物ガイド','Proof of Reserves':'準備金証明',
+    'Promotion Center':'プロモーションセンター','Futures Campaigns':'先物キャンペーン','Daily Check-in':'毎日チェックイン','Task Center':'タスクセンター',
+    '全球指数':'世界指数','大宗商品':'商品','黄金':'金','美股':'米国株','市场资讯':'市場ニュース',
+    'Token exchange, zero fee, no slippage':'トークン交換、手数料無料、スリッページなし',
+    'Simple and professional trading':'シンプルでプロフェッショナルな取引',
+    'Digital currency trading':'デジタル資産の取引',
+    'On-chain token market':'オンチェーントークン市場',
+    'Leveraged spot trading':'レバレッジ現物取引',
+    'Convert and auto-invest':'両替と自動積立',
+    'Leveraged ETF products':'レバレッジETF商品',
+    'On-chain market and wallet tools':'オンチェーン市場とウォレットツール',
+    'Automated trading strategies':'自動取引戦略',
+    'Copy trading strategies':'コピートレード戦略',
+    'Cross-exchange trading':'クロス取引所取引',
+    'Buy/sell via bank transfer':'銀行振込で売買',
+    'Block trade quotation':'大口取引の見積',
+    'Perpetual futures market':'永久先物市場',
+    'Trade global traditional assets':'世界の伝統資産を取引',
+    'Predict market direction':'市場方向を予測',
+    'European options':'ヨーロピアンオプション',
+    'Unified trading account':'統合取引口座',
+    'Futures trading guide':'先物取引ガイド',
+    'Futures campaigns':'先物キャンペーン',
+    'Paper trading':'ペーパートレード',
+    'Stock CFD derivatives':'株式CFDデリバティブ',
+    'US market, stocks and ETFs':'米国市場、株式、ETF',
+    'Hong Kong stock market':'香港株式市場',
+    'Korea stock market':'韓国株式市場',
+    'Japan stock market':'日本株式市場',
+    'Leveraged 24/7 trading':'24時間レバレッジ取引',
+    'Stock campaigns and rules':'株式キャンペーンとルール',
+    'Tokenized real-world equities':'トークン化された実物株式',
+    'Global IPO market access':'世界のIPO市場アクセス',
+    'Peer-to-peer crypto market':'P2P暗号資産市場',
+    'Markets and announcements':'市場とお知らせ',
+    'Lending and borrowing':'貸付と借入',
+    'Dual-asset structured yield':'デュアルアセット構造化利回り',
+    'Flexible and fixed-term products':'柔軟型と固定期間商品',
+    'Lock assets for mining rewards':'資産をロックしてマイニング報酬',
+    'Smart Q&A and platform guidance':'スマートQ&Aとプラットフォームガイド',
+    'Invite friends and earn rewards':'友達を招待して報酬',
+    'Learn futures trading':'先物取引を学ぶ',
+    'Liabilities vs on-chain reserves':'負債とオンチェーン準備金',
+    'Referral and promotion center':'紹介とプロモーションセンター',
+    'Invite friends and earn commission':'友達を招待してコミッション',
+    'Futures events and rules':'先物イベントとルール',
+    'Stock events and rules':'株式イベントとルール',
+    'Daily rewards':'毎日の報酬',
+    'Complete tasks for rewards':'タスクを完了して報酬',
+    'Global FX pairs paper trading':'主要通貨ペアの模擬取引',
+    'US, HK and Europe indices':'米国・香港・欧州の指数',
+    'Gold, oil and commodities':'金、原油、商品',
+    'Spot gold and metals':'現物金と貴金属',
+    'Popular US equities':'人気の米国株',
+    'Global market news and data':'世界の市場ニュースとデータ'
+  };
+  function localizeMenusJa() {
+    if (__navLang !== 'ja') return;
+    var nodes = document.querySelectorAll('.vexus-mega, .vexus-mega-col-title, .vexus-mega-title, .vexus-mega-desc');
+    if (!nodes.length) return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var list = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode;
+      if (!p || !p.closest || !p.closest('.vexus-mega')) continue;
+      list.push(n);
+    }
+    list.forEach(function (node) {
+      var raw = node.nodeValue;
+      var key = raw.trim();
+      if (!key || !JA_MENU[key]) return;
+      node.nodeValue = raw.replace(key, JA_MENU[key]);
+    });
+  }
+  setTimeout(localizeMenusJa, 300);
+  setTimeout(localizeMenusJa, 1200);
+  document.addEventListener('click', function () { setTimeout(localizeMenusJa, 80); }, true);
+
+
+  function autoTranslateMenus() {
+    if (!__navLang) return;
+    var nodes = [];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode;
+      if (!p || !p.closest || !p.closest('.vexus-mega')) continue;
+      var t = n.nodeValue.trim();
+      if (t.length < 2 || /^[0-9+%.\-]+$/.test(t)) continue;
+      nodes.push(n);
+    }
+    if (!nodes.length) return;
+    var cacheKey = 'vexus_menu_i18n_' + __navLang;
+    var cache = {};
+    try { cache = JSON.parse(localStorage.getItem(cacheKey) || '{}'); } catch (e) { cache = {}; }
+    function apply(map) {
+      nodes.forEach(function (node) {
+        var raw = node.nodeValue, key = raw.trim();
+        if (!key || !map[key]) return;
+        if (raw.indexOf(key) >= 0) node.nodeValue = raw.replace(key, map[key]);
+      });
+    }
+    apply(cache);
+    var pending = {};
+    nodes.forEach(function (node) {
+      var key = node.nodeValue.trim();
+      if (key && key.length > 1 && !cache[key] && !/^[0-9+%.\-]+$/.test(key)) pending[key] = 1;
+    });
+    var list = Object.keys(pending).slice(0, 120);
+    if (!list.length) return;
+    fetch('/realtime/translate', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({target: __navLang, texts: list})
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || data.code !== '0' || !data.translations) return;
+      var map = data.translations;
+      Object.keys(map).forEach(function (k) { cache[k] = map[k]; });
+      try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (e) {}
+      apply(map);
+    }).catch(function () {});
+  }
+  setTimeout(autoTranslateMenus, 800);
+  setTimeout(autoTranslateMenus, 2500);
+  document.addEventListener('click', function () { setTimeout(autoTranslateMenus, 120); }, true);
+
+
+  var EN_MENU = {
+    '打金狗':'On-chain Rewards','杠杆交易':'Leveraged Trading','闪兑与定投':'Convert & Auto-Invest','盘前交易':'Pre-market Trading',
+    '跟单':'Copy Trading','跨所交易':'Cross-exchange Trading','OTC 银行转账':'OTC Bank Transfer','合约':'Futures',
+    'CFD 合约':'CFD Futures','事件合约':'Event Contracts','期权':'Options','统一账户':'Unified Account','合约入门':'Futures Guide',
+    '合约活动':'Futures Campaigns','模拟交易':'Paper Trading','全球指数':'Global Indices','大宗商品':'Commodities',
+    '黄金':'Gold','美股':'US Stocks','市场资讯':'Market News','邀请好友':'Invite Friends','每日签到':'Daily Check-in',
+    '任务中心':'Task Center','慈善':'Charity','行情资讯':'Market News','分享好友':'Invite Friends','杠杆交易':'Leveraged Trading'
+  };
+  function applyEnglishMenuMap() {
+    if (__navLang !== 'en') return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode;
+      if (p && p.closest && p.closest('.vexus-mega')) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var raw = node.nodeValue, key = raw.trim();
+      if (key && EN_MENU[key]) node.nodeValue = raw.replace(key, EN_MENU[key]);
+    });
+  }
+  setTimeout(applyEnglishMenuMap, 150);
+  setTimeout(applyEnglishMenuMap, 900);
+  document.addEventListener('click', function(){ setTimeout(applyEnglishMenuMap, 80); }, true);
+
+
+  (function () {
+    try {
+      var h = location.hash || '';
+      if (/^#\/trade\/[^?]+$/.test(h)) {
+        var sym = h.split('/')[2] || 'btc';
+        location.replace('#/quotes/' + encodeURIComponent(sym) + '?RouterName=SpotGoods');
+      }
+    } catch (e) {}
+  })();
+
+
+  function hideNativeFlash() {
+    var root = document.querySelector('.page-header-content.page-header-box');
+    if (!root) return;
+    var labels = ['闪兑','閃兌','Flash Exchange','フラッシュ交換','플래시 교환','Échange rapide','Flash-Tausch','Scambio rapido','Intercambio rápido','Troca rápida','Быстрый обмен','التبادل السريع','Hızlı Takas','Trao đổi nhanh','แลกเปลี่ยนด่วน'];
+    var links = root.querySelectorAll('a, .dropbtn, .dropdown > div');
+    Array.prototype.forEach.call(links, function (el) {
+      var text = (el.innerText || '').trim();
+      var href = el.getAttribute ? (el.getAttribute('href') || '') : '';
+      if (labels.indexOf(text) >= 0 || /\/exchange(\?|$|\/)/.test(href)) {
+        var target = el.closest('.dropdown') || el;
+        if (target && target.parentNode) target.style.display = 'none';
+      }
+    });
+  }
+  setTimeout(hideNativeFlash, 200);
+  setTimeout(hideNativeFlash, 900);
+  setTimeout(hideNativeFlash, 2000);
+
 })();
