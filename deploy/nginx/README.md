@@ -112,3 +112,7 @@ openssl s_client -connect your-domain.com:443 -servername your-domain.com </dev/
 - 完整部署流程、目录规划、证书申请、验证与排错：`docs/04-前端与Nginx.md`
 - 前端补丁做了什么、0 命中复验：`deploy/frontend/CHANGES.md`
 - 安全加固（后台 IP 白名单、Tomcat 隐藏版本、账号口令等）：`docs/05-安全加固与账号.md`
+
+## 生产配置参考
+
+- exus.us.com.production.conf：2026-11-29 线上实际配置（含股票/外汇/模拟交易页面 404、/realtime/ 与 /api/ 代理、静态缓存等），可用于对照；证书与目录路径需按实际环境调整。
