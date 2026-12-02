@@ -6005,7 +6005,7 @@
                     }
                 }), n("span", {
                     staticClass: "textColor1"
-                }, [t._v(t._s(e.name) + " " + t._s(t.$t("官方充值通道")))])]), n("div", [n("van-icon", {
+                }, [t._v(t._s(e.name))])]), n("div", [n("van-icon", {
                     staticClass: "textColor1",
                     attrs: {
                         name: "arrow"
@@ -6028,21 +6028,21 @@
             data() {
                 return {
                     list: [{
-                        name: "Huobi",
-                        url: "https://www.huobi.com/en-us/",
-                        imgPath: i(33873)
+                        name: "小狐狸钱包",
+                        url: "https://metamask.io/download/",
+                        imgPath: "/wap/img/wallet-metamask.png"
                     }, {
-                        name: "Binance",
-                        url: "https://www.binance.com/en",
-                        imgPath: i(23013)
+                        name: "信任钱包",
+                        url: "https://trustwallet.com/download",
+                        imgPath: "/wap/img/wallet-trust.png"
                     }, {
-                        name: "Coinbase",
+                        name: "Coinbase 官方充值通道",
                         url: "https://www.coinbase.com/",
-                        imgPath: i(8287)
+                        imgPath: "/wap/img/coinbase.800bd120.png"
                     }, {
-                        name: "Crypto",
+                        name: "Crypto 官方充值通道",
                         url: "https://www.crypto.com/",
-                        imgPath: i(18849)
+                        imgPath: "/wap/img/crypto.5bb7e039.png"
                     }]
                 }
             },
