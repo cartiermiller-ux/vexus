@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="">
     <head>
         <meta charset="utf-8">
@@ -16,7 +16,11 @@
         <link href="/wap/css/chunk-vendors.148c7aab.css" rel="stylesheet">
         <link href="/wap/css/app.8a5177d8.css" rel="stylesheet">
     <style>.swiper-container .swiper-wrapper{transition-timing-function:linear!important;}</style>
-</head>
+    <style>
+        /* [2026-11-29] 修复矿机/理财购买页「全部」按钮在长币种名（如长期币种名）下被挤成一上一下（竖排换行） */
+        .colorMain.pl-10 { white-space: nowrap !important; flex-shrink: 0 !important; }
+        .inputBackground1 .w-180.flex { width: auto !important; min-width: 11.25rem; flex-shrink: 0 !important; }
+    </style></head>
     <body>
         <noscript>
             <strong>We're sorry but Vexus doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
