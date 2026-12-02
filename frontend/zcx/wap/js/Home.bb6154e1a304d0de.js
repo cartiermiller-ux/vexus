@@ -6028,11 +6028,11 @@
             data() {
                 return {
                     list: [{
-                        name: "小狐狸钱包",
+                        name: "MetaMask",
                         url: "https://metamask.io/download/",
                         imgPath: "/wap/img/wallet-metamask.png"
                     }, {
-                        name: "信任钱包",
+                        name: "Trust Wallet",
                         url: "https://trustwallet.com/download",
                         imgPath: "/wap/img/wallet-trust.png"
                     }, {
