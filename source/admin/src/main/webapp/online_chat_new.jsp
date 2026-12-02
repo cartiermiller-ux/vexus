@@ -231,6 +231,79 @@
     			top: -12px;
 			}
 		</style>
+
+<style>
+/* 为快捷语栏与发送按钮预留空间：原页面 .conv 仅预留 223px，会挤压发送区（发送/清空按钮被裁切） */
+.panel-body-chat .chat .conv{height:calc(100% - 270px)}
+/* ===================== 快捷回复 Quick Reply ===================== */
+#vx-quick-reply-bar{position:relative;display:flex;align-items:center;gap:8px;padding:7px 12px;background:#f7f8fa;border-top:1px solid #e6e8eb;box-sizing:border-box;min-height:40px;color:#33383f;flex-wrap:nowrap}
+#vx-quick-reply-list{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:thin}
+#vx-quick-reply-list::-webkit-scrollbar{height:4px}
+#vx-quick-reply-list::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:2px}
+#vx-quick-reply-list::-webkit-scrollbar-track{background:transparent}
+.vx-qr-chip{flex:0 0 auto;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #d8dde3;background:#fff;color:#3a4048;border-radius:15px;padding:4px 12px;font-size:12px;line-height:18px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;outline:none}
+.vx-qr-chip:hover{border-color:#1890ff;color:#1890ff;background:#f2f8ff}
+.vx-qr-chip:active{background:#e6f2ff}
+.vx-qr-chip.vx-qr-busy{color:#96a0ab;border-style:dashed;cursor:default;background:#fbfcfd}
+.vx-qr-chip.vx-qr-flash{animation:vxQrFlash 1.1s ease-out}
+@keyframes vxQrFlash{0%{background:#d8ecff;border-color:#1890ff;color:#0f7ae5}100%{background:#fff;border-color:#d8dde3;color:#3a4048}}
+.vx-qr-empty{flex:0 0 auto;color:#9aa4af;font-size:12px;padding:0 2px;white-space:nowrap}
+#vx-quick-reply-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.vx-qr-tool{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8dde3;background:#fff;color:#4a5561;border-radius:15px;padding:4px 11px;font-size:12px;line-height:18px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;outline:none;white-space:nowrap}
+.vx-qr-tool:hover{border-color:#1890ff;color:#1890ff;background:#f2f8ff}
+#vx-quick-reply-tools .vx-qr-tool-primary{border-color:#1890ff;color:#1890ff;background:#f2f8ff}
+#vx-quick-reply-tools .vx-qr-tool-primary:hover{background:#1890ff;color:#fff}
+#vx-quick-reply-composer{display:none;position:absolute;left:12px;right:12px;bottom:calc(100% + 8px);z-index:60;background:#fff;border:1px solid #e0e5ea;border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,.16);padding:12px 14px;box-sizing:border-box;color:#33383f;text-align:left}
+#vx-quick-reply-composer.vx-open{display:block}
+#vx-quick-reply-composer .vx-qr-composer-label{display:block;font-size:12px;color:#6b7683;margin:0 0 8px;line-height:1.4}
+#vx-quick-reply-composer .vx-qr-composer-row{display:flex;align-items:center;gap:8px}
+#vx-quick-reply-composer input{flex:1 1 auto;min-width:0;height:34px;border:1px solid #d8dde3;border-radius:8px;padding:0 12px;font-size:13px;color:#24292f;background:#fff;outline:none;box-sizing:border-box}
+#vx-quick-reply-composer input:focus{border-color:#1890ff;box-shadow:0 0 0 3px rgba(24,144,255,.12)}
+#vx-quick-reply-composer input::placeholder{color:#a6b0ba}
+.vx-qr-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid #d8dde3;background:#fff;color:#4a5561;box-sizing:border-box;outline:none;transition:border-color .15s,color .15s,background .15s;white-space:nowrap}
+.vx-qr-btn:hover{border-color:#1890ff;color:#1890ff}
+.vx-qr-btn.vx-qr-btn-primary{background:#1890ff;border-color:#1890ff;color:#fff}
+.vx-qr-btn.vx-qr-btn-primary:hover{background:#0f7ae5;border-color:#0f7ae5;color:#fff}
+.vx-qr-btn.vx-qr-btn-sm{height:28px;padding:0 10px;font-size:12px;border-radius:6px}
+#vx-quick-reply-modal{position:fixed;inset:0;z-index:99998;background:rgba(16,24,40,.5);display:none;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+#vx-quick-reply-modal.vx-open{display:flex}
+#vx-quick-reply-card{width:600px;max-width:94vw;max-height:82vh;background:#fff;color:#24292f;border-radius:12px;box-shadow:0 24px 70px rgba(16,24,40,.35);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:1.6;font-family:inherit;text-align:left}
+.vx-qr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 0;flex:0 0 auto}
+.vx-qr-head h4{margin:0;padding:0;font-size:16px;font-weight:600;color:#1f2937;line-height:1.4;border:0}
+.vx-qr-head p{margin:4px 0 0;padding:0;font-size:12px;color:#7a8794;line-height:1.5}
+.vx-qr-close{flex:0 0 auto;width:30px;height:30px;border:0;background:transparent;color:#8a95a1;font-size:20px;line-height:1;border-radius:8px;cursor:pointer;padding:0;margin:-4px -4px 0 0;outline:none}
+.vx-qr-close:hover{background:#f2f4f7;color:#4a5561}
+.vx-qr-add{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin:14px 20px 0;padding:10px;background:#f7f9fb;border:1px solid #e8edf2;border-radius:10px}
+.vx-qr-add input{flex:1 1 auto;min-width:0;height:36px;border:1px solid #d8dde3;border-radius:8px;padding:0 12px;font-size:13px;color:#24292f;background:#fff;outline:none;box-sizing:border-box}
+.vx-qr-add input:focus{border-color:#1890ff;box-shadow:0 0 0 3px rgba(24,144,255,.12)}
+.vx-qr-add input::placeholder{color:#a6b0ba}
+.vx-qr-add .vx-qr-btn{height:36px;padding:0 18px}
+.vx-qr-listwrap{flex:1 1 auto;min-height:140px;max-height:44vh;overflow-y:auto;margin:12px 20px 0;border:1px solid #e8edf2;border-radius:10px;background:#fff}
+.vx-qr-listwrap::-webkit-scrollbar{width:6px}
+.vx-qr-listwrap::-webkit-scrollbar-thumb{background:rgba(0,0,0,.16);border-radius:3px}
+.vx-qr-listwrap::-webkit-scrollbar-track{background:transparent}
+.vx-qr-item{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-bottom:1px solid #eef1f4;box-sizing:border-box}
+.vx-qr-item:last-child{border-bottom:0}
+.vx-qr-item:hover{background:#fafbfc}
+.vx-qr-item .vx-qr-num{flex:0 0 auto;width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:#eef4fb;color:#5b6b7c;font-size:11px;margin-top:1px}
+.vx-qr-item .vx-qr-text{flex:1 1 auto;min-width:0;color:#24292f;font-size:13px;line-height:1.6;word-break:break-all;white-space:pre-wrap}
+.vx-qr-item .vx-qr-item-actions{flex:0 0 auto;display:flex;gap:4px;opacity:0;transition:opacity .12s}
+.vx-qr-item:hover .vx-qr-item-actions,.vx-qr-item.vx-editing .vx-qr-item-actions{opacity:1}
+.vx-qr-mini{border:0;background:transparent;color:#5b6b7c;font-size:12px;line-height:20px;padding:3px 7px;border-radius:6px;cursor:pointer;outline:none;white-space:nowrap}
+.vx-qr-mini:hover{background:#eef4fb;color:#1890ff}
+.vx-qr-mini.vx-danger:hover{background:#fdecec;color:#e5484d}
+.vx-qr-empty-list{padding:40px 20px;text-align:center;color:#9aa4af;font-size:13px}
+.vx-qr-editrow{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.vx-qr-editrow input{flex:1 1 auto;min-width:0;height:32px;border:1px solid #1890ff;border-radius:7px;padding:0 10px;font-size:13px;color:#24292f;background:#fff;outline:none;box-sizing:border-box;box-shadow:0 0 0 3px rgba(24,144,255,.12)}
+.vx-qr-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 16px}
+.vx-qr-tip{flex:1 1 auto;min-width:0;margin:0;padding:0;font-size:11px;color:#98a2ae;line-height:1.5}
+.vx-qr-foot-actions{display:flex;gap:8px;flex:0 0 auto}
+#vx-quick-reply-reset.vx-armed{background:#fdecec;border-color:#f3b0b2;color:#e5484d}
+#vx-quick-reply-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(10px);z-index:1000000;background:#2b3440;color:#fff;border-radius:8px;padding:9px 14px;font-size:13px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;max-width:80vw;box-sizing:border-box}
+#vx-quick-reply-toast.vx-open{display:flex;animation:vxQrToastIn .18s ease-out}
+#vx-quick-reply-toast .vx-qr-toast-undo{border:0;background:transparent;color:#7fc4ff;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;outline:none;white-space:nowrap}
+@keyframes vxQrToastIn{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+</style>
 </head>
 <body>
 	<%@ include file="include/loading.jsp"%>
@@ -312,6 +385,22 @@
 					<div class="bot-list-loading"><img src="<%=basePath%>img/chat/loading.gif" alt="loading-img">加载中...</div>
 					<!-- End Conv -->
 
+
+					<div id="vx-quick-reply-bar">
+						<div id="vx-quick-reply-list"></div>
+						<div id="vx-quick-reply-tools">
+							<button type="button" class="vx-qr-tool vx-qr-tool-primary" id="vx-quick-reply-add-toggle" title="新增快捷回复">＋ 添加</button>
+							<button type="button" class="vx-qr-tool" id="vx-quick-reply-edit" title="管理快捷回复">快捷回复设置</button>
+						</div>
+						<div id="vx-quick-reply-composer">
+							<span class="vx-qr-composer-label">新增快捷回复（保存后自动显示在输入框上方）</span>
+							<div class="vx-qr-composer-row">
+								<input type="text" id="vx-quick-reply-composer-input" maxlength="200" placeholder="输入快捷回复内容，按 Enter 保存">
+								<button type="button" class="vx-qr-btn vx-qr-btn-primary" id="vx-quick-reply-composer-save">保存</button>
+								<button type="button" class="vx-qr-btn" id="vx-quick-reply-composer-cancel">取消</button>
+							</div>
+						</div>
+					</div>
 					<div class="write">
 						<div class="photo-add">
 							<img class="item-image" src="<%=basePath%>img/chat/icon-add-old.png" alt="">
@@ -322,11 +411,11 @@
 									id="upload">
 						</div>
 						<div class="">
-							<p><textarea id="send-textarea" class="textarea form-control" placeholder="ctrl+enter发送消息"
+							<p><textarea id="send-textarea" class="textarea form-control" placeholder="Enter 发送，Shift+Enter 换行"
 								 style="height:100px; width:100%;"></textarea></p>
 <!-- 							<p>	 			  -->
 <!--                       <input id="send-textarea" name="money_revise" class="textarea form-control" -->
-<!--                              placeholder="ctrl+enter发送消息" style="height:100px; width:100%;"/> -->
+<!--                              placeholder="Enter 发送，Shift+Enter 换行" style="height:100px; width:100%;"/> -->
 <!-- 								 </p> -->
 
 							<button id="send-btn" onclick="sendMsg('text')" style="float: right;" class="btn btn-default margin-l-5">发送</button>
@@ -1374,5 +1463,727 @@
 			})
 		</script>
 </c:if>
+
+<div id="vx-quick-reply-modal" role="dialog" aria-modal="true" aria-labelledby="vx-quick-reply-title">
+  <div id="vx-quick-reply-card">
+    <div class="vx-qr-head">
+      <div>
+        <h4 id="vx-quick-reply-title">快捷回复设置</h4>
+        <p id="vx-quick-reply-subtitle">共 5 条 · 修改后自动保存，并显示在输入框上方</p>
+      </div>
+      <button type="button" class="vx-qr-close" id="vx-quick-reply-close" title="关闭" aria-label="关闭">×</button>
+    </div>
+    <div class="vx-qr-add">
+      <input type="text" id="vx-quick-reply-new" maxlength="200" placeholder="输入新的快捷回复，按 Enter 保存">
+      <button type="button" class="vx-qr-btn vx-qr-btn-primary" id="vx-quick-reply-add">添加</button>
+    </div>
+    <div class="vx-qr-listwrap">
+      <div id="vx-quick-reply-items"></div>
+    </div>
+    <div class="vx-qr-foot">
+      <p class="vx-qr-tip">提示：点击快捷回复自动填入英文翻译，按住 Shift 点击可填入原文；所有修改即时自动保存。</p>
+      <div class="vx-qr-foot-actions">
+        <button type="button" class="vx-qr-btn" id="vx-quick-reply-reset">恢复默认</button>
+        <button type="button" class="vx-qr-btn vx-qr-btn-primary" id="vx-quick-reply-done">完成</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="vx-quick-reply-toast"></div>
+
+<script>
+/* ===================== 快捷回复 Quick Reply =====================
+ * 数据保存在 localStorage（vexus_admin_quick_replies）。
+ * 添加 / 编辑 / 删除即时自动保存，并同步渲染到客服输入框上方的快捷语栏。
+ * 弹窗只能通过「完成 / × / Esc」关闭：点击遮罩不会关闭，输入草稿自动保留。
+ */
+(function(){
+  'use strict';
+
+  var KEY='vexus_admin_quick_replies';
+  var DRAFT_KEY='vexus_admin_quick_replies_draft_v2';
+  var EN_CACHE_KEY='vexus_quick_reply_en_cache';
+  var TRANSLATE_URL='/realtime/translate';
+  var TRANSLATE_TARGET='en';
+  var MAX_LEN=200;
+  var CJK=/[\u4E00-\u9FFF\u3000-\u303F\uFF00-\uFFEF]/;
+
+  var DEFAULTS=[
+    '您好，请问有什么可以帮您？',
+    '请稍等，我正在为您查询。',
+    '请提供您的 UID 或订单号，方便帮您核实。',
+    '提现前请确认提现网络和收款地址一致。',
+    '感谢您的耐心等待。'
+  ];
+
+  var enCache={};
+  try{ var cachedEn=localStorage.getItem(EN_CACHE_KEY); if(cachedEn) enCache=JSON.parse(cachedEn)||{}; }catch(e){ enCache={}; }
+  function saveEnCache(){ try{ localStorage.setItem(EN_CACHE_KEY, JSON.stringify(enCache)); }catch(e){} }
+
+  var state={
+    list: [],
+    editingIndex: -1,
+    editText: '',
+    draft: { newReply:'', composer:'', edit:null },
+    resetArmed: false,
+    toastTimer: null,
+    resetTimer: null
+  };
+
+  function el(id){ return document.getElementById(id); }
+  function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function storeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function normalizeText(t){
+    return String(t==null ? '' : t).replace(/\r\n?/g,'\n').replace(/\s+$/,'').replace(/^\s+/,'').slice(0, MAX_LEN);
+  }
+
+  /* ---------------- 数据读写 ---------------- */
+  function loadList(){
+    var raw=storeGet(KEY);
+    if(raw===null) return DEFAULTS.slice();
+    try{
+      var arr=JSON.parse(raw);
+      if(!Array.isArray(arr)) return DEFAULTS.slice();
+      /* 已有数据原样保留（不裁剪/不改写），只过滤空项，避免旧数据 >200 字被静默截断 */
+      return arr.map(function(x){
+        if(typeof x==='string') return x;
+        if(x && typeof x.text==='string') return x.text;
+        return '';
+      }).filter(function(s){ return s && s.replace(/\s/g,'').length; });
+    }catch(e){ return DEFAULTS.slice(); }
+  }
+  function persistList(){ storeSet(KEY, JSON.stringify(state.list)); }
+
+  function loadDraft(){
+    var out={ newReply:'', composer:'', edit:null };
+    var raw=storeGet(DRAFT_KEY);
+    if(!raw) return out;
+    try{
+      var d=JSON.parse(raw);
+      if(d && typeof d==='object'){
+        out.newReply = typeof d.newReply==='string' ? d.newReply : '';
+        out.composer = typeof d.composer==='string' ? d.composer : '';
+        if(d.edit && typeof d.edit.index==='number' && typeof d.edit.text==='string') out.edit={index:d.edit.index, text:d.edit.text};
+      }
+    }catch(e){}
+    return out;
+  }
+  function persistDraft(){
+    if(state.editingIndex>=0) state.draft.edit={index:state.editingIndex, text:state.editText};
+    storeSet(DRAFT_KEY, JSON.stringify(state.draft));
+  }
+
+  /* ---------------- 轻提示（支持撤销） ---------------- */
+  function hideToast(){
+    var t=el('vx-quick-reply-toast');
+    if(t) t.classList.remove('vx-open');
+    if(state.toastTimer){ clearTimeout(state.toastTimer); state.toastTimer=null; }
+  }
+  function notify(msg, undoLabel, undoFn){
+    var t=el('vx-quick-reply-toast');
+    if(!t) return;
+    t.innerHTML='';
+    var span=document.createElement('span');
+    span.textContent=msg;
+    t.appendChild(span);
+    if(typeof undoFn==='function'){
+      var u=document.createElement('button');
+      u.type='button';
+      u.className='vx-qr-toast-undo';
+      u.textContent=undoLabel||'撤销';
+      u.onclick=function(){ hideToast(); undoFn(); };
+      t.appendChild(u);
+    }
+    t.classList.add('vx-open');
+    if(state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer=setTimeout(hideToast, typeof undoFn==='function' ? 5000 : 2400);
+  }
+
+  /* ---------------- 翻译 & 填入输入框 ---------------- */
+  function setSendText(text){
+    var ta=el('send-textarea');
+    if(!ta) return;
+    ta.value=text || '';
+    ta.focus();
+    try{ ta.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
+  }
+  function translateToEnglish(text, cb){
+    if(!CJK.test(text)){ cb(text); return; }
+    if(enCache[text]){ cb(enCache[text]); return; }
+    var done=false, timer=null, controller=null;
+    function finish(value){
+      if(done) return;
+      done=true;
+      if(timer){ clearTimeout(timer); timer=null; }
+      try{ if(controller) controller.abort(); }catch(e){}
+      cb(value);
+    }
+    try{
+      timer=setTimeout(function(){ finish(null); }, 5000); /* 翻译服务超时保护，避免 chip 永久卡在“翻译中” */
+      controller=(typeof AbortController!=='undefined') ? new AbortController() : null;
+      var opts={
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({target:TRANSLATE_TARGET, texts:[text]})
+      };
+      if(controller) opts.signal=controller.signal;
+      fetch(TRANSLATE_URL,opts).then(function(r){ return r.json(); }).then(function(res){
+        var tr=(res && res.translations) ? res.translations[text] : '';
+        if(tr && tr!==text){ enCache[text]=tr; saveEnCache(); finish(tr); }
+        else { finish(null); }
+      }).catch(function(){ finish(null); });
+    }catch(e){ finish(null); }
+  }
+
+  /* ---------------- 渲染：输入框上方快捷语栏 ---------------- */
+  function renderBar(flashText){
+    var box=el('vx-quick-reply-list');
+    if(!box) return;
+    box.innerHTML='';
+    if(!state.list.length){
+      var empty=document.createElement('span');
+      empty.className='vx-qr-empty';
+      empty.textContent='暂无快捷回复，点击右侧「＋ 添加」创建';
+      box.appendChild(empty);
+      return;
+    }
+    state.list.forEach(function(text, i){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='vx-qr-chip';
+      if(flashText && text===flashText) b.className+=' vx-qr-flash';
+      b.setAttribute('data-index', String(i));
+      b.textContent=text;
+      b.title=text+'\n点击填入英文翻译，Shift+点击填入原文';
+      box.appendChild(b);
+    });
+    if(flashText){
+      var chips=box.querySelectorAll('.vx-qr-chip');
+      for(var i=0;i<chips.length;i++){
+        if(chips[i].textContent===flashText){ scrollChipIntoView(chips[i]); break; }
+      }
+    }
+  }
+  function scrollChipIntoView(node){
+    try{
+      var box=el('vx-quick-reply-list');
+      if(!box || !node) return;
+      var left=node.offsetLeft - box.offsetLeft;
+      if(left < box.scrollLeft || left + node.offsetWidth > box.scrollLeft + box.clientWidth){
+        box.scrollLeft = left - 8;
+      }
+    }catch(e){}
+  }
+
+  /* ---------------- 渲染：设置弹窗列表 ---------------- */
+  function updateSubtitle(){
+    var sub=el('vx-quick-reply-subtitle');
+    if(sub) sub.textContent='共 '+state.list.length+' 条 · 修改后自动保存，并显示在输入框上方';
+  }
+  function renderModal(){
+    var box=el('vx-quick-reply-items');
+    if(!box) return;
+    box.innerHTML='';
+
+    if(!state.list.length){
+      var empty=document.createElement('div');
+      empty.className='vx-qr-empty-list';
+      empty.textContent='暂无快捷回复，请在上方输入框中添加。';
+      box.appendChild(empty);
+    }
+
+    state.list.forEach(function(text, i){
+      var row=document.createElement('div');
+      row.className='vx-qr-item'+(state.editingIndex===i ? ' vx-editing' : '');
+      row.setAttribute('data-index', String(i));
+
+      var num=document.createElement('span');
+      num.className='vx-qr-num';
+      num.textContent=String(i+1);
+      row.appendChild(num);
+
+      if(state.editingIndex===i){
+        var editRow=document.createElement('div');
+        editRow.className='vx-qr-editrow';
+        var input=document.createElement('input');
+        input.type='text';
+        input.maxLength=MAX_LEN;
+        input.setAttribute('data-role','edit-input');
+        input.value=state.editText;
+        var save=document.createElement('button');
+        save.type='button';
+        save.className='vx-qr-btn vx-qr-btn-primary vx-qr-btn-sm';
+        save.setAttribute('data-act','save-edit');
+        save.textContent='保存';
+        var cancel=document.createElement('button');
+        cancel.type='button';
+        cancel.className='vx-qr-btn vx-qr-btn-sm';
+        cancel.setAttribute('data-act','cancel-edit');
+        cancel.textContent='取消';
+        editRow.appendChild(input);
+        editRow.appendChild(save);
+        editRow.appendChild(cancel);
+        row.appendChild(editRow);
+      }else{
+        var txt=document.createElement('span');
+        txt.className='vx-qr-text';
+        txt.textContent=text;
+        row.appendChild(txt);
+
+        var acts=document.createElement('span');
+        acts.className='vx-qr-item-actions';
+        var bEdit=document.createElement('button');
+        bEdit.type='button';
+        bEdit.className='vx-qr-mini';
+        bEdit.setAttribute('data-act','edit');
+        bEdit.textContent='编辑';
+        var bDel=document.createElement('button');
+        bDel.type='button';
+        bDel.className='vx-qr-mini vx-danger';
+        bDel.setAttribute('data-act','del');
+        bDel.textContent='删除';
+        acts.appendChild(bEdit);
+        acts.appendChild(bDel);
+        row.appendChild(acts);
+      }
+      box.appendChild(row);
+    });
+
+    updateSubtitle();
+
+    if(state.editingIndex>=0){
+      var editInput=box.querySelector('[data-role="edit-input"]');
+      if(editInput){
+        try{ editInput.focus(); editInput.setSelectionRange(editInput.value.length, editInput.value.length); }catch(e){ editInput.focus(); }
+      }
+    }
+  }
+
+  /* ---------------- 添加 / 编辑 / 删除 ---------------- */
+  function flashChipByText(text){
+    var box=el('vx-quick-reply-list');
+    if(!box) return;
+    var chips=box.querySelectorAll('.vx-qr-chip');
+    for(var i=0;i<chips.length;i++){
+      if(chips[i].textContent===text){
+        chips[i].classList.remove('vx-qr-flash');
+        void chips[i].offsetWidth;
+        chips[i].classList.add('vx-qr-flash');
+        scrollChipIntoView(chips[i]);
+        return;
+      }
+    }
+  }
+  function addReply(rawText){
+    var text=normalizeText(rawText);
+    if(!text){ notify('请先输入快捷回复内容'); return false; }
+    var dup=state.list.indexOf(text);
+    if(dup>=0){
+      renderBar();
+      flashChipByText(text);
+      notify('该快捷语已存在');
+      return false;
+    }
+    state.list.push(text);
+    persistList();
+    renderBar(text);
+    if(state.editingIndex>=0){ state.editingIndex=-1; state.editText=''; state.draft.edit=null; }
+    renderModal();
+    notify('已添加快捷语');
+    return true;
+  }
+  function removeReply(index){
+    if(index<0 || index>=state.list.length) return;
+    var text=state.list[index];
+    state.list.splice(index,1);
+    if(state.editingIndex===index){ state.editingIndex=-1; state.editText=''; state.draft.edit=null; }
+    else if(state.editingIndex>index){ state.editingIndex--; }
+    persistList();
+    renderBar();
+    renderModal();
+    notify('已删除 1 条快捷语', '撤销', function(){
+      var at=Math.min(index, state.list.length);
+      state.list.splice(at,0,text);
+      /* 撤销后重新对齐编辑态/编辑草稿的下标，避免保存到相邻条目 */
+      if(state.editingIndex>=at) state.editingIndex++;
+      if(state.draft.edit && state.draft.edit.index>=at) state.draft.edit.index++;
+      persistList();
+      persistDraft();
+      renderBar(text);
+      renderModal();
+      notify('已撤销删除');
+    });
+  }
+  function startEdit(index){
+    if(index<0 || index>=state.list.length) return;
+    state.editingIndex=index;
+    state.editText = (state.draft.edit && state.draft.edit.index===index) ? state.draft.edit.text : state.list[index];
+    persistDraft();
+    renderModal();
+  }
+  function cancelEdit(){
+    state.editingIndex=-1;
+    state.editText='';
+    state.draft.edit=null;
+    persistDraft();
+    renderModal();
+  }
+  function saveEdit(){
+    if(state.editingIndex<0) return;
+    var index=state.editingIndex;
+    var text=normalizeText(state.editText);
+    if(!text){ notify('快捷语内容不能为空'); return; }
+    if(state.list.some(function(x,i){ return i!==index && x===text; })){
+      notify('该快捷语已存在');
+      return;
+    }
+    state.list[index]=text;
+    state.editingIndex=-1;
+    state.editText='';
+    state.draft.edit=null;
+    persistList();
+    persistDraft();
+    renderBar(text);
+    renderModal();
+    notify('已保存修改');
+  }
+
+  /* ---------------- 弹窗 / 内联输入 ---------------- */
+  function ensureMounted(){
+    var modal=el('vx-quick-reply-modal');
+    if(modal && modal.parentNode!==document.body) document.body.appendChild(modal);
+    var toast=el('vx-quick-reply-toast');
+    if(toast && toast.parentNode!==document.body) document.body.appendChild(toast);
+  }
+  function openComposer(){
+    var c=el('vx-quick-reply-composer');
+    var inp=el('vx-quick-reply-composer-input');
+    if(!c || !inp) return;
+    c.classList.add('vx-open');
+    inp.value=state.draft.composer || '';
+    setTimeout(function(){
+      try{ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){ inp.focus(); }
+    }, 30);
+  }
+  function closeComposer(){
+    var c=el('vx-quick-reply-composer');
+    var inp=el('vx-quick-reply-composer-input');
+    if(inp) state.draft.composer=inp.value;
+    persistDraft();
+    if(c) c.classList.remove('vx-open');
+  }
+  function saveComposer(){
+    var inp=el('vx-quick-reply-composer-input');
+    if(!inp) return;
+    if(addReply(inp.value)){
+      inp.value='';
+      state.draft.composer='';
+      persistDraft();
+      try{ inp.focus(); }catch(e){}
+    }
+  }
+  function openModal(){
+    var m=el('vx-quick-reply-modal');
+    if(!m) return;
+    ensureMounted();
+    if(state.draft.edit && state.draft.edit.index>=0 && state.draft.edit.index<state.list.length){
+      state.editingIndex=state.draft.edit.index;
+      state.editText=state.draft.edit.text;
+    }else{
+      state.editingIndex=-1;
+      state.editText='';
+      state.draft.edit=null;
+    }
+    var newInput=el('vx-quick-reply-new');
+    if(newInput) newInput.value=state.draft.newReply || '';
+    m.classList.add('vx-open');
+    renderModal();
+    setTimeout(function(){
+      if(state.editingIndex>=0){
+        var editInput=document.querySelector('#vx-quick-reply-items [data-role="edit-input"]');
+        if(editInput) return;
+      }
+      var ni=el('vx-quick-reply-new');
+      if(ni) ni.focus();
+    }, 40);
+  }
+  function closeModal(){
+    var m=el('vx-quick-reply-modal');
+    if(!m) return;
+    /* 关闭弹窗时解除「恢复默认」的二次确认态，避免下次打开被一次点击误清空 */
+    if(state.resetArmed){
+      state.resetArmed=false;
+      if(state.resetTimer){ clearTimeout(state.resetTimer); state.resetTimer=null; }
+      var rb=el('vx-quick-reply-reset');
+      if(rb){ rb.classList.remove('vx-armed'); rb.textContent='恢复默认'; }
+    }
+    if(state.editingIndex>=0){
+      state.draft.edit={index:state.editingIndex, text:state.editText};
+    }else{
+      state.draft.edit=null;
+    }
+    var newInput=el('vx-quick-reply-new');
+    state.draft.newReply=newInput ? newInput.value : '';
+    state.editingIndex=-1;
+    state.editText='';
+    persistDraft();
+    m.classList.remove('vx-open');
+  }
+
+  /* ---------------- 恢复默认（二次确认） ---------------- */
+  function resetDefaults(){
+    state.list=DEFAULTS.slice();
+    state.editingIndex=-1;
+    state.editText='';
+    state.draft.edit=null;
+    persistList();
+    persistDraft(); /* 同步清掉已持久化的编辑草稿，避免刷新后把旧草稿套到默认条目上 */
+    renderBar();
+    renderModal();
+    notify('已恢复默认快捷语');
+  }
+  function onResetClick(){
+    var btn=el('vx-quick-reply-reset');
+    if(!btn) return;
+    if(state.resetArmed){
+      if(state.resetTimer){ clearTimeout(state.resetTimer); state.resetTimer=null; }
+      state.resetArmed=false;
+      btn.classList.remove('vx-armed');
+      btn.textContent='恢复默认';
+      resetDefaults();
+      return;
+    }
+    state.resetArmed=true;
+    btn.classList.add('vx-armed');
+    btn.textContent='确认恢复默认？';
+    state.resetTimer=setTimeout(function(){
+      state.resetArmed=false;
+      btn.classList.remove('vx-armed');
+      btn.textContent='恢复默认';
+    },3000);
+  }
+
+  /* ---------------- 聊天区高度自适应 ----------------
+   * 原页面 .conv 固定 calc(100% - 223px)，快捷语栏占位后会把「发送/清空」挤出可视区并
+   * 被 .container-mailbox 的 overflow:hidden 裁掉。这里按实际占位重算会话区高度。 */
+  var fitTimer=null;
+  function fitChatColumn(){
+    var chat=document.querySelector('#chat_panel .chat');
+    if(!chat) return;
+    if(chat.clientHeight<200) return; /* 面板未展开 */
+    var conv=chat.querySelector('.conv');
+    var title=chat.querySelector('.title');
+    var write=chat.querySelector('.write');
+    var bar=el('vx-quick-reply-bar');
+    if(!conv||!title||!write) return;
+    var used=title.offsetHeight+(bar?bar.offsetHeight:0);
+    var writeH=write.offsetHeight;
+    var btn=el('send-btn');
+    if(btn){
+      var wr=write.getBoundingClientRect();
+      var br=btn.getBoundingClientRect();
+      if(br.height>0) writeH=Math.max(writeH, Math.round(br.bottom-wr.top)+6);
+    }
+    used+=writeH;
+    var h=chat.clientHeight-used;
+    if(h<100) h=100;
+    if(Math.abs(conv.offsetHeight-h)>1) conv.style.height=h+'px';
+  }
+  function scheduleFit(){
+    if(fitTimer){ clearTimeout(fitTimer); fitTimer=null; }
+    fitTimer=setTimeout(function(){ fitTimer=null; fitChatColumn(); },30);
+    setTimeout(fitChatColumn, 350);
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  function onChipClick(e){
+    var target=e.target;
+    var chip=null;
+    while(target && target!==this){
+      if(target.classList && target.classList.contains('vx-qr-chip')){ chip=target; break; }
+      target=target.parentNode;
+    }
+    if(!chip) return;
+    var index=parseInt(chip.getAttribute('data-index'),10);
+    if(isNaN(index) || index<0 || index>=state.list.length) return;
+    var text=state.list[index];
+    if(e.shiftKey){ setSendText(text); return; }
+    if(chip.getAttribute('data-vx-busy')==='1') return;
+    var original=chip.textContent;
+    chip.setAttribute('data-vx-busy','1');
+    chip.classList.add('vx-qr-busy');
+    chip.textContent='翻译中…';
+    translateToEnglish(text, function(out){
+      /* 若翻译返回前快捷语栏已重渲染（新增/删除），原 chip 已脱离文档：不要抢输入焦点 */
+      if(!chip.isConnected) return;
+      chip.removeAttribute('data-vx-busy');
+      chip.classList.remove('vx-qr-busy');
+      chip.textContent=original;
+      setSendText(out || text);
+      if(!out) notify('自动翻译失败，已填入原文');
+    });
+  }
+
+  function bind(){
+    var bar=el('vx-quick-reply-bar');
+    var list=el('vx-quick-reply-list');
+    var modal=el('vx-quick-reply-modal');
+    var items=el('vx-quick-reply-items');
+
+    if(list) list.addEventListener('click', onChipClick);
+
+    var addToggle=el('vx-quick-reply-add-toggle');
+    if(addToggle) addToggle.addEventListener('click', function(e){ e.preventDefault(); openComposer(); });
+
+    var editBtn=el('vx-quick-reply-edit');
+    if(editBtn) editBtn.addEventListener('click', function(e){ e.preventDefault(); openModal(); });
+
+    var composerSave=el('vx-quick-reply-composer-save');
+    if(composerSave) composerSave.addEventListener('click', saveComposer);
+    var composerCancel=el('vx-quick-reply-composer-cancel');
+    if(composerCancel) composerCancel.addEventListener('click', closeComposer);
+    var composerInput=el('vx-quick-reply-composer-input');
+    if(composerInput){
+      composerInput.addEventListener('input', function(){
+        state.draft.composer=this.value;
+        persistDraft();
+      });
+      composerInput.addEventListener('keydown', function(e){
+        if(e.keyCode===13){ e.preventDefault(); saveComposer(); }
+        else if(e.keyCode===27){ e.preventDefault(); e.stopPropagation(); closeComposer(); }
+      });
+    }
+
+    if(modal){
+      modal.addEventListener('click', function(e){
+        /* 点击遮罩不关闭弹窗，避免误触丢失输入 */
+        if(e.target===modal){ e.stopPropagation(); }
+      });
+      var closeBtn=el('vx-quick-reply-close');
+      if(closeBtn) closeBtn.addEventListener('click', closeModal);
+      var doneBtn=el('vx-quick-reply-done');
+      if(doneBtn) doneBtn.addEventListener('click', closeModal);
+      var resetBtn=el('vx-quick-reply-reset');
+      if(resetBtn) resetBtn.addEventListener('click', onResetClick);
+
+      var newInput=el('vx-quick-reply-new');
+      var addBtn=el('vx-quick-reply-add');
+      if(addBtn) addBtn.addEventListener('click', function(){
+        if(addReply(newInput ? newInput.value : '')){
+          if(newInput){ newInput.value=''; newInput.focus(); }
+          state.draft.newReply='';
+          persistDraft();
+        }
+      });
+      if(newInput){
+        newInput.addEventListener('input', function(){
+          state.draft.newReply=this.value;
+          persistDraft();
+        });
+        newInput.addEventListener('keydown', function(e){
+          if(e.keyCode===13){
+            e.preventDefault();
+            if(addReply(this.value)){
+              this.value='';
+              state.draft.newReply='';
+              persistDraft();
+            }
+          }else if(e.keyCode===27){
+            e.preventDefault();
+            closeModal();
+          }
+        });
+      }
+    }
+
+    if(items){
+      items.addEventListener('click', function(e){
+        var btn=e.target;
+        while(btn && btn!==items){
+          if(btn.getAttribute && btn.getAttribute('data-act')) break;
+          btn=btn.parentNode;
+        }
+        if(!btn || btn===items) return;
+        var act=btn.getAttribute('data-act');
+        var row=btn.parentNode;
+        while(row && row!==items && !(row.getAttribute && row.getAttribute('data-index')!==null)){ row=row.parentNode; }
+        var index=row && row.getAttribute ? parseInt(row.getAttribute('data-index'),10) : NaN;
+        if(act==='edit') startEdit(index);
+        else if(act==='del') removeReply(index);
+        else if(act==='save-edit') saveEdit();
+        else if(act==='cancel-edit') cancelEdit();
+      });
+      items.addEventListener('input', function(e){
+        if(e.target && e.target.getAttribute && e.target.getAttribute('data-role')==='edit-input'){
+          state.editText=e.target.value;
+          persistDraft();
+        }
+      });
+      items.addEventListener('keydown', function(e){
+        if(e.target && e.target.getAttribute && e.target.getAttribute('data-role')==='edit-input'){
+          if(e.keyCode===13){ e.preventDefault(); saveEdit(); }
+          else if(e.keyCode===27){ e.preventDefault(); e.stopPropagation(); cancelEdit(); }
+        }
+      });
+    }
+
+    document.addEventListener('keydown', function(e){
+      if(e.keyCode!==27) return;
+      var m=el('vx-quick-reply-modal');
+      if(m && m.classList.contains('vx-open')){ closeModal(); return; }
+      var c=el('vx-quick-reply-composer');
+      if(c && c.classList.contains('vx-open')) closeComposer();
+    });
+  }
+
+  /* ---------------- 初始化 ---------------- */
+  function init(){
+    state.list=loadList();
+    state.draft=loadDraft();
+    ensureMounted();
+    bind();
+    renderBar();
+    renderModal();
+    /* 快捷语栏占位后重算会话区高度，保证发送/清空按钮不被裁切 */
+    var panel=el('chat_panel');
+    if(panel && window.MutationObserver){
+      try{
+        new MutationObserver(scheduleFit).observe(panel,{attributes:true,attributeFilter:['style','class']});
+      }catch(e){}
+    }
+    window.addEventListener('resize', scheduleFit);
+    scheduleFit();
+    /* 若上次有未完成的编辑草稿，保留在草稿中，打开弹窗时恢复 */
+  }
+
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  }else{
+    init();
+  }
+})();
+</script>
+
+<script id="vx-chat-enter-send">
+(function(){
+  function bind(){
+    var ta = document.getElementById('send-textarea');
+    if(!ta || ta.getAttribute('data-vx-enter')) return;
+    ta.setAttribute('data-vx-enter','1');
+    ta.addEventListener('keydown', function(e){
+      if(e.keyCode === 13 && !e.shiftKey){
+        e.preventDefault();
+        if(typeof sendMsg === 'function') sendMsg('text');
+      }
+    });
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+  var vxTimer = setInterval(function(){
+    bind();
+    var ta = document.getElementById('send-textarea');
+    if(ta && ta.getAttribute('data-vx-enter')){ clearInterval(vxTimer); }
+  }, 1000);
+})();
+</script>
 </body>
 </html>
