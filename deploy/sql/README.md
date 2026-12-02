@@ -8,6 +8,7 @@
 | `import-db.sh` | 一键导入 / 校验 / 备份 / 回滚（bash，Git Bash / Linux 均可） |
 | `patch-old-source-schema.sql` | 「旧源码版」搭配该 SQL 时需要补的列/表（只跑一次） |
 | `security-cleanup.sql` | **上线前必跑**：删隐藏超管 root、万能 2FA、外发通道、遗留私钥、测试账号、卖家域名残留（配套 `docs/05-安全加固与账号.md`） |
+| `2026-12-02-vexus-content-update.sql` | 2026-12-02 站点内容更新：「关于我们/公司简介」按 Vexus Whitepaper 重写（content_code=020），并补全页脚空白页 2001~2005（风险声明/隐私保护/新手指导/温馨提示/购置与转换USDT，简中/繁中/英三语）。**执行后需重启 `vexus-tomcat` 重建 CMS Redis 缓存** |
 | `schema-compat-report.md` | schema 兼容性分析报告（结论：旧源码版不能直接跑，需要打补丁） |
 | `README.md` | 本文件 |
 
