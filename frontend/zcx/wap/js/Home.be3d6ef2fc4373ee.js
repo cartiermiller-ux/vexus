@@ -5968,24 +5968,7 @@
                 }
             }), n("div", {
                 staticClass: "text-grey font-24 mt-32"
-            }, [t._v(t._s(t.$t("USDC充值")))])]), n("div", {
-                staticClass: "item-view flex flex-col items-center justify-center text-center w-189 h-220 box-border allList",
-                staticStyle: {
-                    "margin-top": "15px"
-                },
-                on: {
-                    click: function(e) {
-                        return t.selectSymbol("dai")
-                    }
-                }
-            }, [n("img", {
-                staticClass: "w-83 h-83",
-                attrs: {
-                    src: i(23032)
-                }
-            }), n("div", {
-                staticClass: "text-grey font-24 mt-32"
-            }, [t._v(t._s(t.$t("DAI充值")))])])])]), n("div", {
+            }, [t._v(t._s(t.$t("USDC充值")))])])])]), n("div", {
                 staticClass: "textColor mt-52"
             }, t._l(t.list, (function(e, i) {
                 return n("div", {
