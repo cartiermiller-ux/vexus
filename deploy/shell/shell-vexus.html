@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v20261205.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vexus">
+<meta name="theme-color" content="#0b0d2c">
+<link rel="manifest" href="/manifest.json">
+
+<title>Vexus</title>
+<style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b0d2c}iframe{display:block;border:0;width:100%;height:100%;background:#0b0d2c}</style>
+<script>
+(function(){
+  var ua = navigator.userAgent || '';
+  var m = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|webOS|BlackBerry|HarmonyOS|MicroMessenger/i.test(ua);
+  var app = m ? '/__app_wap' : '/__app';
+  if (window.top !== window.self) { window.location.replace(app); return; }
+  function mount() {
+    var f = document.createElement('iframe');
+    f.src = app; f.id = 'vexus-app';
+    f.setAttribute('allowfullscreen', 'allowfullscreen');
+    f.setAttribute('allow', 'clipboard-write; autoplay; fullscreen; camera; microphone');
+    document.body.appendChild(f);
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mount); } else { mount(); }
+})();
+</script>
+</head>
+<body></body>
+</html>
