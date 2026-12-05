@@ -7,6 +7,14 @@
 - **行情 500 修复**：`source/comm/Hobi/src/project/data/model/Realtime.java`、`source/comm/Hobi/src/project/data/job/GetDataJob.java`；适配器补丁 `binance_adapter.py`（本目录）。
 - **行情列表按币种价格从高到低排序**：`source/comm/Hobi/src/project/web/api/RealtimeController.java`（未传 `order` 参数时默认按 `close` 降序；`order=asc/desc` 仍按涨跌幅排序）。
 
+## 一（补充）、realtime 服务（Flask，端口 5006）
+
+- **多语言翻译接口升级**：`patches/realtime_service.py`（已更新）
+  - `POST /translate` 返回增加 `langs`（每条消息识别到的源语言）；
+  - 新增 `GET /translate_text?target=&text=`，返回纯文本 + `X-Source-Lang` 响应头；
+  - 语言映射扩展（de/pl/en/cs/sk/hu/ro/hr/sl/sr/bg/fr/it/es/pt/nl/da/sv/no/fi/ru/uk/tr/ja/ko/vi/th/ar/he/id/hi 等，zh* 归一为中文）。
+- 相关脚本归档：`alpaca_sse.py`、`binance_adapter.py`（行情 500 修复所用适配器）。
+
 ## 二、前台（frontend/zcx）
 
 - **所有时间固定显示欧洲时区**（Europe/Berlin，格式 `DD.MM.YYYY HH:mm` / 短格式 `DD.MM HH:mm`）：`index.html`、`wap/index.html`、`source/admin/src/main/webapp/include/head.jsp`。

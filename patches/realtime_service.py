@@ -3,8 +3,12 @@ import os
 import random
 import threading
 import time
+import urllib.parse
+import urllib.request
 
 from flask import Flask, Response, jsonify, request
+
+TRANSLATE_CACHE = {}
 
 CONFIG_PATH = "/www/wwwroot/vexus/site/realtime-config.json"
 DEFAULT_CONFIG = {
@@ -171,6 +175,82 @@ def config_api():
     return jsonify(config)
 
 
+TRANSLATE_LANG_CACHE = {}
+
+@app.route("/translate", methods=["POST"])
+def translate():
+    try:
+        data = request.get_json(force=True)
+        target = str(data.get("target", "en"))[:8]
+        texts = data.get("texts") or []
+        out = {}
+        langs = {}
+        for text in texts[:120]:
+            text = str(text)[:400]
+            if not text.strip():
+                continue
+            key = target + "|" + text
+            if key in TRANSLATE_CACHE:
+                out[text] = TRANSLATE_CACHE[key]
+                langs[text] = TRANSLATE_LANG_CACHE.get(key, "")
+                continue
+            try:
+                url = ("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+                       urllib.parse.quote(target) + "&dt=t&q=" + urllib.parse.quote(text))
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                raw = json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8"))
+                translated = "".join(part[0] for part in raw[0] if part and part[0])
+                detected = ""
+                try:
+                    if len(raw) > 2 and isinstance(raw[2], str):
+                        detected = raw[2]
+                except Exception:
+                    detected = ""
+                TRANSLATE_CACHE[key] = translated
+                TRANSLATE_LANG_CACHE[key] = detected
+                out[text] = translated
+                langs[text] = detected
+            except Exception:
+                out[text] = text
+                langs[text] = ""
+        return jsonify({"code": "0", "translations": out, "langs": langs})
+    except Exception as e:
+        return jsonify({"code": "1", "msg": str(e)})
+
+
+@app.route("/translate_text", methods=["GET"])
+def translate_text():
+    """纯文本翻译接口（供 Java 后台调用）：返回翻译文本，源语言放在 X-Source-Lang 头"""
+    try:
+        target = request.args.get("target", "zh-CN")[:8]
+        text = str(request.args.get("text", ""))[:800]
+        if not text.strip():
+            return Response("", mimetype="text/plain")
+        key = target + "|" + text
+        if key in TRANSLATE_CACHE:
+            resp = Response(TRANSLATE_CACHE[key], mimetype="text/plain")
+            resp.headers["X-Source-Lang"] = TRANSLATE_LANG_CACHE.get(key, "")
+            return resp
+        url = ("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+               urllib.parse.quote(target) + "&dt=t&q=" + urllib.parse.quote(text))
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        raw = json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8"))
+        translated = "".join(part[0] for part in raw[0] if part and part[0])
+        detected = ""
+        try:
+            if len(raw) > 2 and isinstance(raw[2], str):
+                detected = raw[2]
+        except Exception:
+            detected = ""
+        TRANSLATE_CACHE[key] = translated
+        TRANSLATE_LANG_CACHE[key] = detected
+        resp = Response(translated, mimetype="text/plain")
+        resp.headers["X-Source-Lang"] = detected
+        return resp
+    except Exception:
+        return Response("", mimetype="text/plain")
+
+
 @app.route("/stream")
 def stream():
     def generate():
@@ -186,6 +266,75 @@ def stream():
     return Response(generate(), mimetype="text/event-stream",
                     headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no",
                              "Access-Control-Allow-Origin": "*"})
+
+
+
+# ===== [2026-12-04] 按客户端出口 IP 返回时区（供页面时间按 IP 出口时区显示）=====
+TZ_CACHE = {}
+TZ_CACHE_TTL = 3600
+
+
+def _client_ip():
+    try:
+        h = request.headers
+        ip = (h.get("CF-Connecting-IP") or "").strip()
+        if not ip:
+            xff = (h.get("X-Forwarded-For") or "").strip()
+            if xff:
+                ip = xff.split(",")[0].strip()
+        if not ip:
+            ip = request.remote_addr or ""
+        return ip
+    except Exception:
+        return ""
+
+
+def _lookup_timezone(ip):
+    now = time.time()
+    cached = TZ_CACHE.get(ip)
+    if cached and now - cached.get("ts", 0) < TZ_CACHE_TTL:
+        return cached
+    result = {"ip": ip, "timezone": "UTC", "offset_minutes": 0, "country": "", "city": "", "source": "fallback", "ts": now}
+    try:
+        private = (not ip) or ip.startswith(("10.", "127.", "192.168.", "172.16.", "172.17.", "172.18.", "172.19.",
+                                             "172.2", "172.30.", "172.31.", "::1", "fc", "fd"))
+        if not private:
+            url = "http://ip-api.com/json/" + urllib.parse.quote(ip) + "?fields=status,country,city,timezone,offset"
+            req = urllib.request.Request(url, headers={"User-Agent": "Vexus/1.0"})
+            data = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
+            if data.get("status") == "success" and data.get("timezone"):
+                result = {
+                    "ip": ip,
+                    "timezone": data.get("timezone"),
+                    "offset_minutes": int(int(data.get("offset", 0)) / 60),
+                    "country": data.get("country", ""),
+                    "city": data.get("city", ""),
+                    "source": "ip-api",
+                    "ts": now,
+                }
+    except Exception:
+        pass
+    TZ_CACHE[ip] = result
+    return result
+
+
+@app.route("/timezone")
+def timezone_api():
+    try:
+        info = _lookup_timezone(_client_ip())
+        if info.get("source") == "fallback":
+            return jsonify({"code": "1", "ip": info.get("ip"), "source": "fallback"})
+        return jsonify({
+            "code": "0",
+            "ip": info.get("ip"),
+            "timezone": info.get("timezone"),
+            "offset_minutes": info.get("offset_minutes", 0),
+            "country": info.get("country"),
+            "city": info.get("city"),
+            "source": info.get("source"),
+        })
+    except Exception as e:
+        return jsonify({"code": "1", "msg": str(e), "offset_minutes": 0})
 
 
 if __name__ == "__main__":
