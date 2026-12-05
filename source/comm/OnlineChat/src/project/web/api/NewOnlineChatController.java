@@ -67,7 +67,7 @@ public class NewOnlineChatController extends BaseAction {
 			// [2026-12-05] 客户首次进入会话页：自动发送一条问候语（仅新会话，已有消息不重复发）
 			if (StringUtils.isNullOrEmpty(message_id) && list.isEmpty()) {
 				try {
-					String greeting = "您好，欢迎咨询 Vexus 在线客服，请问有什么可以帮您？";
+					String greeting = "Hello, welcome to Vexus online customer service. How can I help you?";
 					if (partyId.indexOf(".") != -1 || partyId.indexOf(":") != -1) {
 						onlineChatVisitorMessageService.saveSend(partyId, "text", "receive", greeting, "VEXUS_SYSTEM");
 					} else {
