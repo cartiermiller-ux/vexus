@@ -85,6 +85,13 @@ public class Realtime extends EntityObject implements Comparable<Realtime>, Clon
 	private double change_ratio;
 
 	public Double getChange_ratio() {
+		// 防护：行情源可能返回开盘价为0(或空)的无效数据(如已下架交易对的全零ticker)，
+		// 原实现直接做 BigDecimal 除法会抛 ArithmeticException("/ by zero")，
+		// 导致整批行情接口500。此处对无效行情统一按 0 涨跌幅处理。
+		if (open == null || close == null || open.doubleValue() == 0D) {
+			change_ratio = 0D;
+			return Double.valueOf(0D);
+		}
 		change_ratio = Arith.div(Arith.sub(close, open), open);
 		change_ratio = Arith.mul(change_ratio, 100);
 		DecimalFormat df = new DecimalFormat("#.##");

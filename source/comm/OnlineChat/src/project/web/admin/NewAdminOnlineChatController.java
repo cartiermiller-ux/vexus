@@ -22,6 +22,7 @@ import kernel.exception.BusinessException;
 import kernel.util.DateUtils;
 import kernel.util.JsonUtils;
 import kernel.util.StringUtils;
+import kernel.web.ApplicationUtil;
 import kernel.web.PageActionSupport;
 import kernel.web.ResultObject;
 import project.Constants;
@@ -76,8 +77,9 @@ public class NewAdminOnlineChatController extends PageActionSupport {
 			pageNo = this.checkAndSetPageNo(request.getParameter("page_no"));
 			String token = request.getParameter("token");
 			
+			// [2026-12-05] 后台管理员可查看全部会话（不再按 target_username 过滤）
 			List<MessageUser> list = onlineChatMessageService
-					.cacheGetMessageUserPage(pageNo, pageSize, this.tokenService.cacheGet(token));
+					.cacheGetMessageUserPageAll(pageNo, pageSize);
 			List<Map<String, Object>> data = new ArrayList<Map<String, Object>>();
 			for (int i = 0; i < list.size(); i++) {
 
@@ -159,6 +161,20 @@ public class NewAdminOnlineChatController extends PageActionSupport {
 			String partyid = request.getParameter("partyid");
 
 			List<OnlineChatMessage> list = onlineChatMessageService.cacheGetList(message_id, 10, partyid);
+			// [2026-12-05] 已读状态/引用以数据库实时数据为准（缓存可能滞后）
+			Map<String, OnlineChatMessage> freshMap = new HashMap<String, OnlineChatMessage>();
+			try {
+				String freshWhere = (partyid != null && (partyid.indexOf(".") != -1 || partyid.indexOf(":") != -1))
+						? "WHERE IP=? " : "WHERE PARTY_ID=? ";
+				List<OnlineChatMessage> freshList = ApplicationUtil.executeDQL(
+						"SELECT * FROM T_ONLINECHAT_MESSAGE " + freshWhere + " ORDER BY CREATE_TIME DESC LIMIT 200",
+						new Object[] { partyid }, OnlineChatMessage.class);
+				for (int fi = 0; fi < freshList.size(); fi++) {
+					freshMap.put(freshList.get(fi).getId().toString(), freshList.get(fi));
+				}
+			} catch (Throwable t) {
+				logger.error("fresh chat status error:", t);
+			}
 			// 首页的时候才更新未读数
 			if (StringUtils.isNullOrEmpty(message_id) && !StringUtils.isNullOrEmpty(partyid)) {
 				MessageUser cacheMessageUser = onlineChatMessageService.cacheMessageUser(partyid);
@@ -187,7 +203,18 @@ public class NewAdminOnlineChatController extends PageActionSupport {
 //				}
 				map.put("content", "img".equals(type) ? "" : list.get(i).getContent());
 				map.put("createtime", DateUtils.format(list.get(i).getCreateTime(), "MM-dd HH:mm"));
-				map.put("delete_status", list.get(i).getDelete_status());
+				OnlineChatMessage freshMsg = freshMap.get(list.get(i).getId().toString());
+				if (freshMsg != null) {
+					map.put("delete_status", freshMsg.getDelete_status());
+					map.put("read_status", freshMsg.getRead_status());
+					map.put("quote_id", freshMsg.getQuote_id());
+					map.put("quote_content", freshMsg.getQuote_content());
+				} else {
+					map.put("delete_status", list.get(i).getDelete_status());
+					map.put("read_status", list.get(i).getRead_status());
+					map.put("quote_id", list.get(i).getQuote_id());
+					map.put("quote_content", list.get(i).getQuote_content());
+				}
 				data.add(map);
 			}
 			resultObject.setData(data);
@@ -242,18 +269,30 @@ public class NewAdminOnlineChatController extends PageActionSupport {
 			}
 			// 文字内容乱码处理
 			content = URLDecoder.decode(content.replaceAll("%(?![0-9a-fA-F]{2})", "%25").replaceAll("\\+", "%2B"),"utf-8");
-			String loginUsername = this.tokenService.cacheGet(token);
-			MessageUser messageUser = onlineChatMessageService.cacheMessageUser(partyid);
-			if (!loginUsername.equals(messageUser.getTarget_username())) {
-				throw new BusinessException("该用户已移交");
+			// [2026-12-05] 引用回复参数
+			String quote_id = request.getParameter("quote_id");
+			String quote_content = request.getParameter("quote_content");
+			if (!StringUtils.isNullOrEmpty(quote_content)) {
+				try {
+					quote_content = URLDecoder.decode(quote_content.replaceAll("%(?![0-9a-fA-F]{2})", "%25").replaceAll("\\+", "%2B"), "utf-8");
+				} catch (Exception e1) {
+					quote_content = null;
+				}
 			}
+			if (StringUtils.isNullOrEmpty(quote_id)) {
+				quote_id = null;
+				quote_content = null;
+			}
+			String loginUsername = this.tokenService.cacheGet(token);
+			// [2026-12-05] 允许任意后台管理员回复会话（不再限制会话归属）
 			OnlineChatMessage onlineChatMessage = null;
 			// ip，表示游客
 			if (partyid.indexOf(".") != -1 || partyid.indexOf(":") != -1) {
 				onlineChatMessage = onlineChatVisitorMessageService.saveSend(partyid, type, "receive", content,
-						loginUsername);
+						loginUsername, quote_id, quote_content);
 			} else {
-				onlineChatMessage = onlineChatMessageService.saveSend(partyid, type, "receive", content, loginUsername);
+				onlineChatMessage = onlineChatMessageService.saveSend(partyid, type, "receive", content, loginUsername,
+						quote_id, quote_content);
 			}
 			Map<String, Object> data = new HashMap<String, Object>();
 			data.put("send_time_stmp", send_time_stmp);
@@ -438,6 +477,112 @@ public class NewAdminOnlineChatController extends PageActionSupport {
 	}
 
 	
+	/**
+	 * [2026-12-05] 会话消息已读状态（供页面轮询刷新“已读/未读”）
+	 */
+	@RequestMapping(value = action + "readstatus.action", produces="text/html;charset=UTF-8")
+	public String readstatus(HttpServletRequest request) {
+		ResultObject resultObject = new ResultObject();
+		resultObject = this.readSecurityContextFromSession(resultObject);
+		if (!"0".equals(resultObject.getCode())) {
+			return JsonUtils.getJsonString(resultObject);
+		}
+		try {
+			String partyid = request.getParameter("partyid");
+			int limit = 50;
+			String whereSql = (partyid != null && (partyid.indexOf(".") != -1 || partyid.indexOf(":") != -1))
+					? "WHERE IP=? " : "WHERE PARTY_ID=? ";
+			List<OnlineChatMessage> list = ApplicationUtil.executeDQL(
+					"SELECT * FROM T_ONLINECHAT_MESSAGE " + whereSql + " ORDER BY CREATE_TIME DESC LIMIT " + limit,
+					new Object[] { partyid }, OnlineChatMessage.class);
+			List<Map<String, Object>> data = new ArrayList<Map<String, Object>>();
+			for (int i = 0; i < list.size(); i++) {
+				Map<String, Object> map = new HashMap<String, Object>();
+				map.put("id", list.get(i).getId().toString());
+				map.put("read_status", list.get(i).getRead_status());
+				map.put("delete_status", list.get(i).getDelete_status());
+				data.add(map);
+			}
+			resultObject.setData(data);
+		} catch (BusinessException e) {
+			resultObject.setCode("1");
+			resultObject.setMsg(e.getMessage());
+		} catch (Exception e) {
+			resultObject.setCode("1");
+			resultObject.setMsg("Program error!");
+			logger.error("error:", e);
+		}
+		return JsonUtils.getJsonString(resultObject);
+	}
+
+	/**
+	 * [2026-12-05] 客户输入状态 + 草稿（自动翻译中文）
+	 */
+	@RequestMapping(value = action + "typing.action", produces="text/html;charset=UTF-8")
+	public String typing(HttpServletRequest request) {
+		ResultObject resultObject = new ResultObject();
+		resultObject = this.readSecurityContextFromSession(resultObject);
+		if (!"0".equals(resultObject.getCode())) {
+			return JsonUtils.getJsonString(resultObject);
+		}
+		try {
+			String partyid = request.getParameter("partyid");
+			Map<String, Object> data = onlineChatMessageService.getDraft(partyid);
+			if (data == null) data = new HashMap<String, Object>();
+			String draft = (String) data.get("draft");
+			String draftZh = (String) data.get("draft_zh");
+			if (!StringUtils.isNullOrEmpty(draft) && StringUtils.isNullOrEmpty(draftZh)) {
+				String[] tr = this.translateToChinese(draft);
+				if (tr[0] != null && tr[0].length() > 0) {
+					onlineChatMessageService.saveDraftTranslation(partyid, draft, tr[0], tr[1]);
+					data.put("draft_zh", tr[0]);
+					data.put("lang", tr[1]);
+				}
+			}
+			resultObject.setData(data);
+		} catch (BusinessException e) {
+			resultObject.setCode("1");
+			resultObject.setMsg(e.getMessage());
+		} catch (Exception e) {
+			resultObject.setCode("1");
+			resultObject.setMsg("Program error!");
+			logger.error("error:", e);
+		}
+		return JsonUtils.getJsonString(resultObject);
+	}
+
+	/**
+	 * 调用本机 realtime 服务把文本翻译成中文，返回 [译文, 源语言]
+	 */
+	private String[] translateToChinese(String text) {
+		try {
+			String query = java.net.URLEncoder.encode(text, "utf-8");
+			java.net.URL url = new java.net.URL("http://127.0.0.1:5006/translate_text?target=zh-CN&text=" + query);
+			java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+			conn.setConnectTimeout(1500);
+			conn.setReadTimeout(2500);
+			conn.setRequestMethod("GET");
+			String lang = "";
+			String translated = null;
+			if (conn.getResponseCode() == 200) {
+				java.io.InputStream is = conn.getInputStream();
+				java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+				byte[] buf = new byte[1024];
+				int n = 0;
+				while ((n = is.read(buf)) > 0) {
+					bos.write(buf, 0, n);
+				}
+				is.close();
+				translated = new String(bos.toByteArray(), "utf-8");
+				lang = conn.getHeaderField("X-Source-Lang");
+			}
+			conn.disconnect();
+			return new String[] { translated, lang == null ? "" : lang };
+		} catch (Throwable t) {
+			return new String[] { null, "" };
+		}
+	}
+
 	@RequestMapping(value = action + "getChatToken.action") 
 	public String getChatToken(){
 

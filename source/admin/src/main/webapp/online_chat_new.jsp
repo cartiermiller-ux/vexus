@@ -1,6 +1,49 @@
 <%@page language="java" pageEncoding="utf-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%!
+	/* 兜底（仅在「直接访问」本 JSP 时生效，生产页面静态 include 时下面的判断会跳过，不会覆盖原值）：
+	 * 本页设计为被 include/top.jsp 静态 include。生产路径中 basePath 已由 include/basePath.jsp
+	 * 或 include/pagetop.jsp 声明并初始化；若直接访问 /admin/online_chat_new.jsp（顶层页面没有
+	 * include 上述文件），这里用请求信息兜底计算 basePath，避免 include/head.jsp 等 Jasper 编译失败。 */
+	private String basePath;
+	/* 直接访问时的角色兜底：顶层页面未执行 top.jsp 的 <jsp:useBean id="security">，用该子类注入
+	 * page 作用域 security bean，使页面片段能被渲染（仅静态 HTML/JS，接口仍需登录 token）。
+	 * 生产页面不受影响（top.jsp 已设置 security page 属性，这里不会覆盖）。 */
+	public static class VxChatStandaloneSecurity extends security.web.BaseSecurityAction {
+		public boolean isRolesAccessible(String roles) { return true; }
+	}
+%>
+<%
+	if (basePath == null) {
+		String vxProbeScheme = request.getHeader("X-Forwarded-Proto");
+		if (vxProbeScheme == null || vxProbeScheme.trim().isEmpty()) { vxProbeScheme = request.getScheme(); }
+		String vxProbeHost = request.getHeader("X-Forwarded-Host");
+		if (vxProbeHost == null || vxProbeHost.trim().isEmpty()) { vxProbeHost = request.getServerName(); }
+		String vxProbePort = request.getHeader("X-Forwarded-Port");
+		if (vxProbePort == null) { vxProbePort = ""; }
+		vxProbePort = vxProbePort.trim();
+		String vxProbeHostPort = vxProbeHost;
+		if (!vxProbePort.isEmpty()) {
+			if (!"80".equals(vxProbePort) && !"443".equals(vxProbePort)) { vxProbeHostPort = vxProbeHost + ":" + vxProbePort; }
+		} else {
+			int vxProbeServerPort = request.getServerPort();
+			if (vxProbeServerPort != 80 && vxProbeServerPort != 443) { vxProbeHostPort = vxProbeHost + ":" + vxProbeServerPort; }
+		}
+		basePath = vxProbeScheme.trim() + "://" + vxProbeHostPort + request.getContextPath() + "/";
+	}
+%>
+<%
+	/* 仅当本 JSP 作为「顶层请求页面」被直接访问时才补 security bean（生产路径由 top.jsp 提供）。 */
+	String vxProbeServletPath = request.getServletPath();
+	boolean vxProbeStandalone = (vxProbeServletPath != null && vxProbeServletPath.endsWith("/online_chat_new.jsp"));
+	if (vxProbeStandalone && pageContext.getAttribute("security") == null) {
+		try {
+			pageContext.setAttribute("security", new VxChatStandaloneSecurity());
+		} catch (Throwable vxSecurityIgnored) { }
+	}
+%>
+
 
 <!DOCTYPE html>
 <html>
@@ -303,6 +346,29 @@
 #vx-quick-reply-toast.vx-open{display:flex;animation:vxQrToastIn .18s ease-out}
 #vx-quick-reply-toast .vx-qr-toast-undo{border:0;background:transparent;color:#7fc4ff;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;outline:none;white-space:nowrap}
 @keyframes vxQrToastIn{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ===================== 会话增强：已读状态 / 引用回复 / 撤回 ===================== */
+#vx-quote-bar{display:none;align-items:center;gap:8px;margin:0 20px 6px;padding:6px 10px;background:#f0f7ff;border:1px solid #b9d9ff;border-left:3px solid #1890ff;border-radius:6px;font-size:12px;color:#3a4048;box-sizing:border-box}
+#vx-quote-bar.vx-on{display:flex}
+#vx-quote-bar .vx-quote-bar-label{color:#1890ff;font-weight:600;flex:0 0 auto}
+#vx-quote-bar .vx-quote-bar-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280}
+#vx-quote-bar .vx-quote-bar-close{flex:0 0 auto;border:0;background:transparent;color:#96a0ab;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:4px;outline:none}
+#vx-quote-bar .vx-quote-bar-close:hover{background:#e6f2ff;color:#1890ff}
+.vx-quote-block{display:block;margin:0 0 4px;padding:2px 8px;border-left:3px solid #a9bccf;background:#f3f4f6;border-radius:3px;color:#6b7280;font-size:12px;line-height:17px;text-align:left;word-break:break-all;max-height:40px;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vx-quote-outside{margin:0 0 4px auto;max-width:80%;padding:2px 8px;border-left:3px solid #a9bccf;background:#f3f4f6;border-radius:3px;color:#6b7280;font-size:12px;line-height:17px;text-align:left;word-break:break-all;max-height:40px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vx-msg-row{position:relative}
+.vx-msg-actions{position:absolute;top:-9px;right:46px;display:none;z-index:12;background:#fff;border:1px solid #e2e6ea;border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.14);padding:1px;white-space:nowrap}
+.vx-msg-row.vx-msg-other .vx-msg-actions{right:auto;left:46px}
+.vx-msg-row:hover .vx-msg-actions{display:inline-flex}
+.vx-msg-act{display:inline-block;border:0;background:transparent;color:#4a5561;border-radius:4px;padding:2px 8px;font-size:12px;line-height:18px;cursor:pointer;outline:none}
+.vx-msg-act:hover{background:#f2f8ff;color:#1890ff}
+.vx-msg-act-recall:hover{background:#fdecec;color:#e5484d}
+.vx-read-tag{display:inline-block;margin:0 0 2px;padding:0 5px;font-size:11px;line-height:16px;border-radius:3px;border:1px solid transparent;vertical-align:middle}
+.vx-read-no{color:#8a919c;background:#f2f3f5;border-color:#e5e7eb}
+.vx-read-yes{color:#0a7d32;background:#e8f7ee;border-color:#b7e4c7}
+.vx-recalled-tag{display:inline-block;margin:0 0 2px;padding:0 5px;font-size:11px;line-height:16px;border-radius:3px;color:#8a919c;background:#f2f3f5;border:1px solid #e5e7eb;vertical-align:middle}
+.vx-msg-row.vx-msg-other .vx-read-tag,.vx-msg-row.vx-msg-other .vx-recalled-tag{display:none}
+
 </style>
 </head>
 <body>
@@ -393,14 +459,24 @@
 							<button type="button" class="vx-qr-tool" id="vx-quick-reply-edit" title="管理快捷回复">快捷回复设置</button>
 						</div>
 						<div id="vx-quick-reply-composer">
-							<span class="vx-qr-composer-label">新增快捷回复（保存后自动显示在输入框上方）</span>
+							<span class="vx-qr-composer-label">新增快捷回复（中文 + English，保存后显示在输入框上方）</span>
 							<div class="vx-qr-composer-row">
-								<input type="text" id="vx-quick-reply-composer-input" maxlength="200" placeholder="输入快捷回复内容，按 Enter 保存">
+								<input type="text" id="vx-quick-reply-composer-input" maxlength="200" placeholder="中文内容（必填）">
+								<input type="text" id="vx-quick-reply-composer-input-en" maxlength="300" placeholder="English content（必填）">
 								<button type="button" class="vx-qr-btn vx-qr-btn-primary" id="vx-quick-reply-composer-save">保存</button>
 								<button type="button" class="vx-qr-btn" id="vx-quick-reply-composer-cancel">取消</button>
 							</div>
 						</div>
 					</div>
+										<div id="vx-typing-bar" aria-live="polite">
+						<span class="vx-typing-label">对方正在输入<span class="vx-typing-dots"><i>.</i><i>.</i><i>.</i></span></span>
+						<span class="vx-typing-draft"></span>
+					</div>
+					<div id="vx-quote-bar" aria-live="polite">
+						<span class="vx-quote-bar-label">引用：</span><span class="vx-quote-bar-text"></span>
+						<button type="button" class="vx-quote-bar-close" id="vx-quote-cancel" title="取消引用" aria-label="取消引用">×</button>
+					</div>
+
 					<div class="write">
 						<div class="photo-add">
 							<img class="item-image" src="<%=basePath%>img/chat/icon-add-old.png" alt="">
@@ -804,6 +880,7 @@
 										msgDetailContent = '';
 									}
 								}
+								if(typeof vxDecorateMessages === "function"){ vxDecorateMessages(msgDetailList); }
 								
 							}
 							
@@ -980,6 +1057,7 @@
 									$(".conv").prepend(msgDetailContent);
 									msgDetailContent = '';
 								}
+								if(typeof vxDecorateMessages === "function"){ vxDecorateMessages(msgDetailList); }
 								// $(".conv>li").eq(0).before(msgDetailContent);
 							}
 			
@@ -1142,7 +1220,9 @@
 							content: encodeURI($("#send-textarea").val()),
 							partyid: $("#partyid").val(),
 							token:$("#chat_token").val(),
-							send_time_stmp: send_time_stmp
+							send_time_stmp: send_time_stmp,
+							quote_id: (typeof vxQuoteGetId === "function" ? vxQuoteGetId() : ""),
+							quote_content: (typeof vxQuoteGetContent === "function" ? encodeURIComponent(vxQuoteGetContent()) : "")
 						},
 						url: "<%=basePath%>public/newAdminOnlineChatAction!send.action",
 						success: function(data) {
@@ -1152,6 +1232,8 @@
 								$(msgId).remove();
 								getMsgDetailList($("#partyid").val(),false);
 								getMsgDetailList($("#partyid").val(),true);
+								if(typeof vxQuoteClear === "function"){ vxQuoteClear(); }
+								if(typeof vxRefreshReadSoon === "function"){ vxRefreshReadSoon(); }
 								$("#send-textarea").val('');
 								
 							}else if (res.code == 1) {
@@ -1447,6 +1529,7 @@
 								var res = $.parseJSON(data);
 								if (res.code == 0) {
 									_this.parent().addClass("color-gray");
+									if(typeof vxOnRecalled === "function"){ vxOnRecalled(_this.parent()); }
 									$(".msg-back").remove();
 									setTimeout(function(){swal("已撤回！");},500)
 								}else{
@@ -1469,19 +1552,20 @@
     <div class="vx-qr-head">
       <div>
         <h4 id="vx-quick-reply-title">快捷回复设置</h4>
-        <p id="vx-quick-reply-subtitle">共 5 条 · 修改后自动保存，并显示在输入框上方</p>
+        <p id="vx-quick-reply-subtitle">共 5 条 · 中文/英文对照，修改后自动保存</p>
       </div>
       <button type="button" class="vx-qr-close" id="vx-quick-reply-close" title="关闭" aria-label="关闭">×</button>
     </div>
     <div class="vx-qr-add">
-      <input type="text" id="vx-quick-reply-new" maxlength="200" placeholder="输入新的快捷回复，按 Enter 保存">
+      <input type="text" id="vx-quick-reply-new" maxlength="200" placeholder="中文内容（必填）">
+      <input type="text" id="vx-quick-reply-new-en" maxlength="300" placeholder="English content（必填）">
       <button type="button" class="vx-qr-btn vx-qr-btn-primary" id="vx-quick-reply-add">添加</button>
     </div>
     <div class="vx-qr-listwrap">
       <div id="vx-quick-reply-items"></div>
     </div>
     <div class="vx-qr-foot">
-      <p class="vx-qr-tip">提示：点击快捷回复自动填入英文翻译，按住 Shift 点击可填入原文；所有修改即时自动保存。</p>
+      <p class="vx-qr-tip">提示：点击快捷语按钮自动填入对应英文；按住 Shift 点击填入中文原文；中文与 English 均为必填，所有修改即时自动保存。</p>
       <div class="vx-qr-foot-actions">
         <button type="button" class="vx-qr-btn" id="vx-quick-reply-reset">恢复默认</button>
         <button type="button" class="vx-qr-btn vx-qr-btn-primary" id="vx-quick-reply-done">完成</button>
@@ -1492,39 +1576,37 @@
 <div id="vx-quick-reply-toast"></div>
 
 <script>
-/* ===================== 快捷回复 Quick Reply =====================
- * 数据保存在 localStorage（vexus_admin_quick_replies）。
- * 添加 / 编辑 / 删除即时自动保存，并同步渲染到客服输入框上方的快捷语栏。
+/* ===================== 快捷回复 Quick Reply（中英对照 v3） =====================
+ * 数据保存在 localStorage（vexus_admin_quick_replies_v3），结构 [{zh:"中文", en:"English"}]。
+ * 首次升级自动迁移旧 key（vexus_admin_quick_replies + vexus_quick_reply_en_cache 的英文缓存）。
+ * 点击快捷语按钮：自动填入对应英文；Shift+点击填入中文原文（不再调用机器翻译）。
+ * 添加 / 编辑必须同时填写中文与 English；所有修改即时自动保存。
  * 弹窗只能通过「完成 / × / Esc」关闭：点击遮罩不会关闭，输入草稿自动保留。
  */
 (function(){
   'use strict';
 
-  var KEY='vexus_admin_quick_replies';
-  var DRAFT_KEY='vexus_admin_quick_replies_draft_v2';
-  var EN_CACHE_KEY='vexus_quick_reply_en_cache';
-  var TRANSLATE_URL='/realtime/translate';
-  var TRANSLATE_TARGET='en';
+  var KEY='vexus_admin_quick_replies_v3';
+  var LEGACY_KEY='vexus_admin_quick_replies';
+  var LEGACY_EN_KEY='vexus_quick_reply_en_cache';
+  var DRAFT_KEY='vexus_admin_quick_replies_draft_v3';
   var MAX_LEN=200;
-  var CJK=/[\u4E00-\u9FFF\u3000-\u303F\uFF00-\uFFEF]/;
+  var MAX_EN_LEN=300;
 
   var DEFAULTS=[
-    '您好，请问有什么可以帮您？',
-    '请稍等，我正在为您查询。',
-    '请提供您的 UID 或订单号，方便帮您核实。',
-    '提现前请确认提现网络和收款地址一致。',
-    '感谢您的耐心等待。'
+    {zh:'您好，请问有什么可以帮您？', en:'Hello, how can I help you?'},
+    {zh:'请稍等，我正在为您查询。', en:'Please wait a moment, I am checking this for you.'},
+    {zh:'请提供您的 UID 或订单号，方便帮您核实。', en:'Please provide your UID or order number so I can verify it for you.'},
+    {zh:'提现前请确认提现网络和收款地址一致。', en:'Before withdrawing, please make sure the withdrawal network matches your receiving address.'},
+    {zh:'感谢您的耐心等待。', en:'Thank you for your patience.'}
   ];
-
-  var enCache={};
-  try{ var cachedEn=localStorage.getItem(EN_CACHE_KEY); if(cachedEn) enCache=JSON.parse(cachedEn)||{}; }catch(e){ enCache={}; }
-  function saveEnCache(){ try{ localStorage.setItem(EN_CACHE_KEY, JSON.stringify(enCache)); }catch(e){} }
 
   var state={
     list: [],
     editingIndex: -1,
-    editText: '',
-    draft: { newReply:'', composer:'', edit:null },
+    editZh: '',
+    editEn: '',
+    draft: { newZh:'', newEn:'', composerZh:'', composerEn:'', edit:null },
     resetArmed: false,
     toastTimer: null,
     resetTimer: null
@@ -1533,43 +1615,105 @@
   function el(id){ return document.getElementById(id); }
   function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function storeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-  function normalizeText(t){
+  function normalizeZh(t){
     return String(t==null ? '' : t).replace(/\r\n?/g,'\n').replace(/\s+$/,'').replace(/^\s+/,'').slice(0, MAX_LEN);
   }
+  function normalizeEn(t){
+    return String(t==null ? '' : t).replace(/\r\n?/g,' ').replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'').slice(0, MAX_EN_LEN);
+  }
+  function clonePair(p){ return { zh:p.zh, en:p.en }; }
+  function pairKey(zh){ return String(zh==null?'':zh).replace(/\s/g,''); }
+  function findDupZh(zh, exceptIndex){
+    var k=pairKey(zh);
+    for(var i=0;i<state.list.length;i++){
+      if(exceptIndex!=null && i===exceptIndex) continue;
+      if(pairKey(state.list[i].zh)===k) return true;
+    }
+    return false;
+  }
 
-  /* ---------------- 数据读写 ---------------- */
+  /* ---------------- 数据读写（含旧数据迁移） ---------------- */
+  function readLegacyEnCache(){
+    var out={};
+    try{
+      var raw=storeGet(LEGACY_EN_KEY);
+      if(raw){ var o=JSON.parse(raw); if(o && typeof o==='object') out=o; }
+    }catch(e){}
+    return out;
+  }
+  function migrateLegacy(){
+    var cache=readLegacyEnCache();
+    var raw=storeGet(LEGACY_KEY);
+    if(raw===null) return null;
+    var arr=null;
+    try{ var parsed=JSON.parse(raw); if(Array.isArray(parsed)) arr=parsed; }catch(e){ arr=null; }
+    if(!arr || !arr.length) return null;
+    var out=[];
+    for(var i=0;i<arr.length;i++){
+      var item=arr[i];
+      var zh=normalizeZh(typeof item==='string' ? item : (item && item.text) || '');
+      if(!zh) continue;
+      var en=normalizeEn(cache[zh] || '');
+      out.push({ zh:zh, en:en });
+    }
+    return out.length ? out : null;
+  }
   function loadList(){
     var raw=storeGet(KEY);
-    if(raw===null) return DEFAULTS.slice();
-    try{
-      var arr=JSON.parse(raw);
-      if(!Array.isArray(arr)) return DEFAULTS.slice();
-      /* 已有数据原样保留（不裁剪/不改写），只过滤空项，避免旧数据 >200 字被静默截断 */
-      return arr.map(function(x){
-        if(typeof x==='string') return x;
-        if(x && typeof x.text==='string') return x.text;
-        return '';
-      }).filter(function(s){ return s && s.replace(/\s/g,'').length; });
-    }catch(e){ return DEFAULTS.slice(); }
+    if(raw!==null){
+      try{
+        var arr=JSON.parse(raw);
+        if(Array.isArray(arr)){
+          var out=[];
+          for(var i=0;i<arr.length;i++){
+            var item=arr[i];
+            var zh='', en='';
+            if(typeof item==='string'){ zh=normalizeZh(item); }
+            else if(item && typeof item==='object'){
+              zh=normalizeZh(item.zh!=null ? item.zh : item.text);
+              en=normalizeEn(item.en);
+            }
+            if(zh) out.push({ zh:zh, en:en });
+          }
+          return out;
+        }
+      }catch(e){}
+    }
+    var migrated=migrateLegacy();
+    if(migrated){
+      state.list=migrated;
+      persistList();
+      if(migrated.some(function(p){ return !p.en; })){
+        setTimeout(function(){ notify('已迁移旧快捷语：部分缺少英文，请在「快捷回复设置」中补充'); }, 1000);
+      }
+      return migrated;
+    }
+    return DEFAULTS.map(clonePair);
   }
   function persistList(){ storeSet(KEY, JSON.stringify(state.list)); }
 
   function loadDraft(){
-    var out={ newReply:'', composer:'', edit:null };
+    var out={ newZh:'', newEn:'', composerZh:'', composerEn:'', edit:null };
     var raw=storeGet(DRAFT_KEY);
     if(!raw) return out;
     try{
       var d=JSON.parse(raw);
       if(d && typeof d==='object'){
-        out.newReply = typeof d.newReply==='string' ? d.newReply : '';
-        out.composer = typeof d.composer==='string' ? d.composer : '';
-        if(d.edit && typeof d.edit.index==='number' && typeof d.edit.text==='string') out.edit={index:d.edit.index, text:d.edit.text};
+        out.newZh = typeof d.newZh==='string' ? d.newZh : '';
+        out.newEn = typeof d.newEn==='string' ? d.newEn : '';
+        out.composerZh = typeof d.composerZh==='string' ? d.composerZh : '';
+        out.composerEn = typeof d.composerEn==='string' ? d.composerEn : '';
+        if(d.edit && typeof d.edit.index==='number' && typeof d.edit.zh==='string'){
+          out.edit={ index:d.edit.index, zh:d.edit.zh, en:typeof d.edit.en==='string' ? d.edit.en : '' };
+        }
       }
     }catch(e){}
     return out;
   }
   function persistDraft(){
-    if(state.editingIndex>=0) state.draft.edit={index:state.editingIndex, text:state.editText};
+    if(state.editingIndex>=0){
+      state.draft.edit={ index:state.editingIndex, zh:state.editZh, en:state.editEn };
+    }
     storeSet(DRAFT_KEY, JSON.stringify(state.draft));
   }
 
@@ -1599,7 +1743,7 @@
     state.toastTimer=setTimeout(hideToast, typeof undoFn==='function' ? 5000 : 2400);
   }
 
-  /* ---------------- 翻译 & 填入输入框 ---------------- */
+  /* ---------------- 填入输入框 ---------------- */
   function setSendText(text){
     var ta=el('send-textarea');
     if(!ta) return;
@@ -1607,36 +1751,9 @@
     ta.focus();
     try{ ta.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
   }
-  function translateToEnglish(text, cb){
-    if(!CJK.test(text)){ cb(text); return; }
-    if(enCache[text]){ cb(enCache[text]); return; }
-    var done=false, timer=null, controller=null;
-    function finish(value){
-      if(done) return;
-      done=true;
-      if(timer){ clearTimeout(timer); timer=null; }
-      try{ if(controller) controller.abort(); }catch(e){}
-      cb(value);
-    }
-    try{
-      timer=setTimeout(function(){ finish(null); }, 5000); /* 翻译服务超时保护，避免 chip 永久卡在“翻译中” */
-      controller=(typeof AbortController!=='undefined') ? new AbortController() : null;
-      var opts={
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({target:TRANSLATE_TARGET, texts:[text]})
-      };
-      if(controller) opts.signal=controller.signal;
-      fetch(TRANSLATE_URL,opts).then(function(r){ return r.json(); }).then(function(res){
-        var tr=(res && res.translations) ? res.translations[text] : '';
-        if(tr && tr!==text){ enCache[text]=tr; saveEnCache(); finish(tr); }
-        else { finish(null); }
-      }).catch(function(){ finish(null); });
-    }catch(e){ finish(null); }
-  }
 
   /* ---------------- 渲染：输入框上方快捷语栏 ---------------- */
-  function renderBar(flashText){
+  function renderBar(flashZh){
     var box=el('vx-quick-reply-list');
     if(!box) return;
     box.innerHTML='';
@@ -1647,20 +1764,20 @@
       box.appendChild(empty);
       return;
     }
-    state.list.forEach(function(text, i){
+    state.list.forEach(function(item, i){
       var b=document.createElement('button');
       b.type='button';
       b.className='vx-qr-chip';
-      if(flashText && text===flashText) b.className+=' vx-qr-flash';
+      if(flashZh && item.zh===flashZh) b.className+=' vx-qr-flash';
       b.setAttribute('data-index', String(i));
-      b.textContent=text;
-      b.title=text+'\n点击填入英文翻译，Shift+点击填入原文';
+      b.textContent=item.zh;
+      b.title=item.zh + (item.en ? '\n' + item.en : '\n（缺少英文，请补充）') + '\n点击填入英文，Shift+点击填入中文';
       box.appendChild(b);
     });
-    if(flashText){
+    if(flashZh){
       var chips=box.querySelectorAll('.vx-qr-chip');
       for(var i=0;i<chips.length;i++){
-        if(chips[i].textContent===flashText){ scrollChipIntoView(chips[i]); break; }
+        if(chips[i].textContent===flashZh){ scrollChipIntoView(chips[i]); break; }
       }
     }
   }
@@ -1678,7 +1795,16 @@
   /* ---------------- 渲染：设置弹窗列表 ---------------- */
   function updateSubtitle(){
     var sub=el('vx-quick-reply-subtitle');
-    if(sub) sub.textContent='共 '+state.list.length+' 条 · 修改后自动保存，并显示在输入框上方';
+    if(sub) sub.textContent='共 '+state.list.length+' 条 · 中文/英文对照，修改后自动保存';
+  }
+  function makeInput(role, value, placeholder, maxLen){
+    var input=document.createElement('input');
+    input.type='text';
+    input.maxLength=maxLen;
+    input.setAttribute('data-role', role);
+    input.value=value || '';
+    input.placeholder=placeholder || '';
+    return input;
   }
   function renderModal(){
     var box=el('vx-quick-reply-items');
@@ -1692,7 +1818,7 @@
       box.appendChild(empty);
     }
 
-    state.list.forEach(function(text, i){
+    state.list.forEach(function(item, i){
       var row=document.createElement('div');
       row.className='vx-qr-item'+(state.editingIndex===i ? ' vx-editing' : '');
       row.setAttribute('data-index', String(i));
@@ -1704,12 +1830,9 @@
 
       if(state.editingIndex===i){
         var editRow=document.createElement('div');
-        editRow.className='vx-qr-editrow';
-        var input=document.createElement('input');
-        input.type='text';
-        input.maxLength=MAX_LEN;
-        input.setAttribute('data-role','edit-input');
-        input.value=state.editText;
+        editRow.className='vx-qr-editrow vx-qr-editrow-pair';
+        editRow.appendChild(makeInput('edit-zh', state.editZh, '中文内容（必填）', MAX_LEN));
+        editRow.appendChild(makeInput('edit-en', state.editEn, 'English content（必填）', MAX_EN_LEN));
         var save=document.createElement('button');
         save.type='button';
         save.className='vx-qr-btn vx-qr-btn-primary vx-qr-btn-sm';
@@ -1720,15 +1843,26 @@
         cancel.className='vx-qr-btn vx-qr-btn-sm';
         cancel.setAttribute('data-act','cancel-edit');
         cancel.textContent='取消';
-        editRow.appendChild(input);
         editRow.appendChild(save);
         editRow.appendChild(cancel);
         row.appendChild(editRow);
       }else{
-        var txt=document.createElement('span');
-        txt.className='vx-qr-text';
-        txt.textContent=text;
-        row.appendChild(txt);
+        var wrap=document.createElement('span');
+        wrap.className='vx-qr-textwrap';
+        var zh=document.createElement('span');
+        zh.className='vx-qr-text vx-qr-zh';
+        zh.textContent=item.zh;
+        var en=document.createElement('span');
+        en.className='vx-qr-text-en';
+        if(item.en){
+          en.textContent=item.en;
+        }else{
+          en.textContent='（未填写英文，点击编辑补充）';
+          en.className+=' vx-qr-missing';
+        }
+        wrap.appendChild(zh);
+        wrap.appendChild(en);
+        row.appendChild(wrap);
 
         var acts=document.createElement('span');
         acts.className='vx-qr-item-actions';
@@ -1752,20 +1886,20 @@
     updateSubtitle();
 
     if(state.editingIndex>=0){
-      var editInput=box.querySelector('[data-role="edit-input"]');
-      if(editInput){
-        try{ editInput.focus(); editInput.setSelectionRange(editInput.value.length, editInput.value.length); }catch(e){ editInput.focus(); }
+      var editZh=box.querySelector('[data-role="edit-zh"]');
+      if(editZh){
+        try{ editZh.focus(); editZh.setSelectionRange(editZh.value.length, editZh.value.length); }catch(e){ editZh.focus(); }
       }
     }
   }
 
   /* ---------------- 添加 / 编辑 / 删除 ---------------- */
-  function flashChipByText(text){
+  function flashChipByText(zh){
     var box=el('vx-quick-reply-list');
     if(!box) return;
     var chips=box.querySelectorAll('.vx-qr-chip');
     for(var i=0;i<chips.length;i++){
-      if(chips[i].textContent===text){
+      if(chips[i].textContent===zh){
         chips[i].classList.remove('vx-qr-flash');
         void chips[i].offsetWidth;
         chips[i].classList.add('vx-qr-flash');
@@ -1774,42 +1908,42 @@
       }
     }
   }
-  function addReply(rawText){
-    var text=normalizeText(rawText);
-    if(!text){ notify('请先输入快捷回复内容'); return false; }
-    var dup=state.list.indexOf(text);
-    if(dup>=0){
+  function addReplyPair(zhRaw, enRaw){
+    var zh=normalizeZh(zhRaw);
+    var en=normalizeEn(enRaw);
+    if(!zh){ notify('请先填写中文快捷语'); return false; }
+    if(!en){ notify('请填写对应的英文内容'); return false; }
+    if(findDupZh(zh, null)){
       renderBar();
-      flashChipByText(text);
+      flashChipByText(zh);
       notify('该快捷语已存在');
       return false;
     }
-    state.list.push(text);
+    state.list.push({ zh:zh, en:en });
     persistList();
-    renderBar(text);
-    if(state.editingIndex>=0){ state.editingIndex=-1; state.editText=''; state.draft.edit=null; }
+    renderBar(zh);
+    if(state.editingIndex>=0){ state.editingIndex=-1; state.editZh=''; state.editEn=''; state.draft.edit=null; }
     renderModal();
     notify('已添加快捷语');
     return true;
   }
   function removeReply(index){
     if(index<0 || index>=state.list.length) return;
-    var text=state.list[index];
+    var pair=state.list[index];
     state.list.splice(index,1);
-    if(state.editingIndex===index){ state.editingIndex=-1; state.editText=''; state.draft.edit=null; }
+    if(state.editingIndex===index){ state.editingIndex=-1; state.editZh=''; state.editEn=''; state.draft.edit=null; }
     else if(state.editingIndex>index){ state.editingIndex--; }
     persistList();
     renderBar();
     renderModal();
     notify('已删除 1 条快捷语', '撤销', function(){
       var at=Math.min(index, state.list.length);
-      state.list.splice(at,0,text);
-      /* 撤销后重新对齐编辑态/编辑草稿的下标，避免保存到相邻条目 */
+      state.list.splice(at,0,pair);
       if(state.editingIndex>=at) state.editingIndex++;
       if(state.draft.edit && state.draft.edit.index>=at) state.draft.edit.index++;
       persistList();
       persistDraft();
-      renderBar(text);
+      renderBar(pair.zh);
       renderModal();
       notify('已撤销删除');
     });
@@ -1817,13 +1951,21 @@
   function startEdit(index){
     if(index<0 || index>=state.list.length) return;
     state.editingIndex=index;
-    state.editText = (state.draft.edit && state.draft.edit.index===index) ? state.draft.edit.text : state.list[index];
+    var draftEdit=state.draft.edit;
+    if(draftEdit && draftEdit.index===index){
+      state.editZh=draftEdit.zh;
+      state.editEn=draftEdit.en;
+    }else{
+      state.editZh=state.list[index].zh;
+      state.editEn=state.list[index].en;
+    }
     persistDraft();
     renderModal();
   }
   function cancelEdit(){
     state.editingIndex=-1;
-    state.editText='';
+    state.editZh='';
+    state.editEn='';
     state.draft.edit=null;
     persistDraft();
     renderModal();
@@ -1831,19 +1973,19 @@
   function saveEdit(){
     if(state.editingIndex<0) return;
     var index=state.editingIndex;
-    var text=normalizeText(state.editText);
-    if(!text){ notify('快捷语内容不能为空'); return; }
-    if(state.list.some(function(x,i){ return i!==index && x===text; })){
-      notify('该快捷语已存在');
-      return;
-    }
-    state.list[index]=text;
+    var zh=normalizeZh(state.editZh);
+    var en=normalizeEn(state.editEn);
+    if(!zh){ notify('中文快捷语不能为空'); return; }
+    if(!en){ notify('请填写对应的英文内容'); return; }
+    if(findDupZh(zh, index)){ notify('该快捷语已存在'); return; }
+    state.list[index]={ zh:zh, en:en };
     state.editingIndex=-1;
-    state.editText='';
+    state.editZh='';
+    state.editEn='';
     state.draft.edit=null;
     persistList();
     persistDraft();
-    renderBar(text);
+    renderBar(zh);
     renderModal();
     notify('已保存修改');
   }
@@ -1857,29 +1999,36 @@
   }
   function openComposer(){
     var c=el('vx-quick-reply-composer');
-    var inp=el('vx-quick-reply-composer-input');
-    if(!c || !inp) return;
+    var zh=el('vx-quick-reply-composer-input');
+    var en=el('vx-quick-reply-composer-input-en');
+    if(!c || !zh) return;
     c.classList.add('vx-open');
-    inp.value=state.draft.composer || '';
+    zh.value=state.draft.composerZh || '';
+    if(en) en.value=state.draft.composerEn || '';
     setTimeout(function(){
-      try{ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){ inp.focus(); }
+      try{ zh.focus(); zh.setSelectionRange(zh.value.length, zh.value.length); }catch(e){ zh.focus(); }
     }, 30);
   }
   function closeComposer(){
     var c=el('vx-quick-reply-composer');
-    var inp=el('vx-quick-reply-composer-input');
-    if(inp) state.draft.composer=inp.value;
+    var zh=el('vx-quick-reply-composer-input');
+    var en=el('vx-quick-reply-composer-input-en');
+    if(zh) state.draft.composerZh=zh.value;
+    if(en) state.draft.composerEn=en.value;
     persistDraft();
     if(c) c.classList.remove('vx-open');
   }
   function saveComposer(){
-    var inp=el('vx-quick-reply-composer-input');
-    if(!inp) return;
-    if(addReply(inp.value)){
-      inp.value='';
-      state.draft.composer='';
+    var zh=el('vx-quick-reply-composer-input');
+    var en=el('vx-quick-reply-composer-input-en');
+    if(!zh) return;
+    if(addReplyPair(zh.value, en ? en.value : '')){
+      zh.value='';
+      if(en) en.value='';
+      state.draft.composerZh='';
+      state.draft.composerEn='';
       persistDraft();
-      try{ inp.focus(); }catch(e){}
+      try{ zh.focus(); }catch(e){}
     }
   }
   function openModal(){
@@ -1888,20 +2037,24 @@
     ensureMounted();
     if(state.draft.edit && state.draft.edit.index>=0 && state.draft.edit.index<state.list.length){
       state.editingIndex=state.draft.edit.index;
-      state.editText=state.draft.edit.text;
+      state.editZh=state.draft.edit.zh;
+      state.editEn=state.draft.edit.en;
     }else{
       state.editingIndex=-1;
-      state.editText='';
+      state.editZh='';
+      state.editEn='';
       state.draft.edit=null;
     }
-    var newInput=el('vx-quick-reply-new');
-    if(newInput) newInput.value=state.draft.newReply || '';
+    var zh=el('vx-quick-reply-new');
+    var en=el('vx-quick-reply-new-en');
+    if(zh) zh.value=state.draft.newZh || '';
+    if(en) en.value=state.draft.newEn || '';
     m.classList.add('vx-open');
     renderModal();
     setTimeout(function(){
       if(state.editingIndex>=0){
-        var editInput=document.querySelector('#vx-quick-reply-items [data-role="edit-input"]');
-        if(editInput) return;
+        var editZh=document.querySelector('#vx-quick-reply-items [data-role="edit-zh"]');
+        if(editZh) return;
       }
       var ni=el('vx-quick-reply-new');
       if(ni) ni.focus();
@@ -1910,7 +2063,6 @@
   function closeModal(){
     var m=el('vx-quick-reply-modal');
     if(!m) return;
-    /* 关闭弹窗时解除「恢复默认」的二次确认态，避免下次打开被一次点击误清空 */
     if(state.resetArmed){
       state.resetArmed=false;
       if(state.resetTimer){ clearTimeout(state.resetTimer); state.resetTimer=null; }
@@ -1918,26 +2070,30 @@
       if(rb){ rb.classList.remove('vx-armed'); rb.textContent='恢复默认'; }
     }
     if(state.editingIndex>=0){
-      state.draft.edit={index:state.editingIndex, text:state.editText};
+      state.draft.edit={ index:state.editingIndex, zh:state.editZh, en:state.editEn };
     }else{
       state.draft.edit=null;
     }
-    var newInput=el('vx-quick-reply-new');
-    state.draft.newReply=newInput ? newInput.value : '';
+    var zh=el('vx-quick-reply-new');
+    var en=el('vx-quick-reply-new-en');
+    state.draft.newZh=zh ? zh.value : '';
+    state.draft.newEn=en ? en.value : '';
     state.editingIndex=-1;
-    state.editText='';
+    state.editZh='';
+    state.editEn='';
     persistDraft();
     m.classList.remove('vx-open');
   }
 
   /* ---------------- 恢复默认（二次确认） ---------------- */
   function resetDefaults(){
-    state.list=DEFAULTS.slice();
+    state.list=DEFAULTS.map(clonePair);
     state.editingIndex=-1;
-    state.editText='';
+    state.editZh='';
+    state.editEn='';
     state.draft.edit=null;
     persistList();
-    persistDraft(); /* 同步清掉已持久化的编辑草稿，避免刷新后把旧草稿套到默认条目上 */
+    persistDraft();
     renderBar();
     renderModal();
     notify('已恢复默认快捷语');
@@ -1964,8 +2120,8 @@
   }
 
   /* ---------------- 聊天区高度自适应 ----------------
-   * 原页面 .conv 固定 calc(100% - 223px)，快捷语栏占位后会把「发送/清空」挤出可视区并
-   * 被 .container-mailbox 的 overflow:hidden 裁掉。这里按实际占位重算会话区高度。 */
+   * 原页面 .conv 固定 calc(100% - 223px)，快捷语栏/引用条/对方输入状态条占位后会把「发送/清空」
+   * 挤出可视区并被 .container-mailbox 的 overflow:hidden 裁掉。这里按实际占位重算会话区高度。 */
   var fitTimer=null;
   function fitChatColumn(){
     var chat=document.querySelector('#chat_panel .chat');
@@ -1975,8 +2131,10 @@
     var title=chat.querySelector('.title');
     var write=chat.querySelector('.write');
     var bar=el('vx-quick-reply-bar');
+    var qbar=el('vx-quote-bar');
+    var tbar=el('vx-typing-bar');
     if(!conv||!title||!write) return;
-    var used=title.offsetHeight+(bar?bar.offsetHeight:0);
+    var used=title.offsetHeight + (bar?bar.offsetHeight:0) + (qbar?qbar.offsetHeight:0) + (tbar?tbar.offsetHeight:0);
     var writeH=write.offsetHeight;
     var btn=el('send-btn');
     if(btn){
@@ -2006,26 +2164,17 @@
     if(!chip) return;
     var index=parseInt(chip.getAttribute('data-index'),10);
     if(isNaN(index) || index<0 || index>=state.list.length) return;
-    var text=state.list[index];
-    if(e.shiftKey){ setSendText(text); return; }
-    if(chip.getAttribute('data-vx-busy')==='1') return;
-    var original=chip.textContent;
-    chip.setAttribute('data-vx-busy','1');
-    chip.classList.add('vx-qr-busy');
-    chip.textContent='翻译中…';
-    translateToEnglish(text, function(out){
-      /* 若翻译返回前快捷语栏已重渲染（新增/删除），原 chip 已脱离文档：不要抢输入焦点 */
-      if(!chip.isConnected) return;
-      chip.removeAttribute('data-vx-busy');
-      chip.classList.remove('vx-qr-busy');
-      chip.textContent=original;
-      setSendText(out || text);
-      if(!out) notify('自动翻译失败，已填入原文');
-    });
+    var item=state.list[index];
+    if(e.shiftKey){ setSendText(item.zh); return; }
+    if(item.en){
+      setSendText(item.en);
+    }else{
+      setSendText(item.zh);
+      notify('该快捷语缺少英文，已填入中文；请在「快捷回复设置」中补充英文');
+    }
   }
 
   function bind(){
-    var bar=el('vx-quick-reply-bar');
     var list=el('vx-quick-reply-list');
     var modal=el('vx-quick-reply-modal');
     var items=el('vx-quick-reply-items');
@@ -2042,13 +2191,22 @@
     if(composerSave) composerSave.addEventListener('click', saveComposer);
     var composerCancel=el('vx-quick-reply-composer-cancel');
     if(composerCancel) composerCancel.addEventListener('click', closeComposer);
-    var composerInput=el('vx-quick-reply-composer-input');
-    if(composerInput){
-      composerInput.addEventListener('input', function(){
-        state.draft.composer=this.value;
-        persistDraft();
+    var composerZh=el('vx-quick-reply-composer-input');
+    var composerEn=el('vx-quick-reply-composer-input-en');
+    if(composerZh){
+      composerZh.addEventListener('input', function(){ state.draft.composerZh=this.value; persistDraft(); });
+      composerZh.addEventListener('keydown', function(e){
+        if(e.keyCode===13){
+          e.preventDefault();
+          var en=el('vx-quick-reply-composer-input-en');
+          if(en && !normalizeEn(en.value)){ try{ en.focus(); }catch(err){} return; }
+          saveComposer();
+        }else if(e.keyCode===27){ e.preventDefault(); e.stopPropagation(); closeComposer(); }
       });
-      composerInput.addEventListener('keydown', function(e){
+    }
+    if(composerEn){
+      composerEn.addEventListener('input', function(){ state.draft.composerEn=this.value; persistDraft(); });
+      composerEn.addEventListener('keydown', function(e){
         if(e.keyCode===13){ e.preventDefault(); saveComposer(); }
         else if(e.keyCode===27){ e.preventDefault(); e.stopPropagation(); closeComposer(); }
       });
@@ -2056,7 +2214,6 @@
 
     if(modal){
       modal.addEventListener('click', function(e){
-        /* 点击遮罩不关闭弹窗，避免误触丢失输入 */
         if(e.target===modal){ e.stopPropagation(); }
       });
       var closeBtn=el('vx-quick-reply-close');
@@ -2066,32 +2223,33 @@
       var resetBtn=el('vx-quick-reply-reset');
       if(resetBtn) resetBtn.addEventListener('click', onResetClick);
 
-      var newInput=el('vx-quick-reply-new');
+      var newZh=el('vx-quick-reply-new');
+      var newEn=el('vx-quick-reply-new-en');
       var addBtn=el('vx-quick-reply-add');
       if(addBtn) addBtn.addEventListener('click', function(){
-        if(addReply(newInput ? newInput.value : '')){
-          if(newInput){ newInput.value=''; newInput.focus(); }
-          state.draft.newReply='';
+        if(addReplyPair(newZh ? newZh.value : '', newEn ? newEn.value : '')){
+          if(newZh){ newZh.value=''; newZh.focus(); }
+          if(newEn) newEn.value='';
+          state.draft.newZh='';
+          state.draft.newEn='';
           persistDraft();
         }
       });
-      if(newInput){
-        newInput.addEventListener('input', function(){
-          state.draft.newReply=this.value;
-          persistDraft();
-        });
-        newInput.addEventListener('keydown', function(e){
+      if(newZh){
+        newZh.addEventListener('input', function(){ state.draft.newZh=this.value; persistDraft(); });
+        newZh.addEventListener('keydown', function(e){
           if(e.keyCode===13){
             e.preventDefault();
-            if(addReply(this.value)){
-              this.value='';
-              state.draft.newReply='';
-              persistDraft();
-            }
-          }else if(e.keyCode===27){
-            e.preventDefault();
-            closeModal();
-          }
+            if(newEn && !normalizeEn(newEn.value)){ try{ newEn.focus(); }catch(err){} return; }
+            addBtn && addBtn.click();
+          }else if(e.keyCode===27){ e.preventDefault(); closeModal(); }
+        });
+      }
+      if(newEn){
+        newEn.addEventListener('input', function(){ state.draft.newEn=this.value; persistDraft(); });
+        newEn.addEventListener('keydown', function(e){
+          if(e.keyCode===13){ e.preventDefault(); addBtn && addBtn.click(); }
+          else if(e.keyCode===27){ e.preventDefault(); closeModal(); }
         });
       }
     }
@@ -2114,16 +2272,22 @@
         else if(act==='cancel-edit') cancelEdit();
       });
       items.addEventListener('input', function(e){
-        if(e.target && e.target.getAttribute && e.target.getAttribute('data-role')==='edit-input'){
-          state.editText=e.target.value;
-          persistDraft();
-        }
+        var role=e.target && e.target.getAttribute ? e.target.getAttribute('data-role') : '';
+        if(role==='edit-zh'){ state.editZh=e.target.value; persistDraft(); }
+        else if(role==='edit-en'){ state.editEn=e.target.value; persistDraft(); }
       });
       items.addEventListener('keydown', function(e){
-        if(e.target && e.target.getAttribute && e.target.getAttribute('data-role')==='edit-input'){
-          if(e.keyCode===13){ e.preventDefault(); saveEdit(); }
-          else if(e.keyCode===27){ e.preventDefault(); e.stopPropagation(); cancelEdit(); }
-        }
+        var role=e.target && e.target.getAttribute ? e.target.getAttribute('data-role') : '';
+        if(role!=='edit-zh' && role!=='edit-en') return;
+        if(e.keyCode===13){
+          e.preventDefault();
+          if(role==='edit-zh'){
+            var en=items.querySelector('[data-role="edit-en"]');
+            if(en){ try{ en.focus(); }catch(err){} }
+            return;
+          }
+          saveEdit();
+        }else if(e.keyCode===27){ e.preventDefault(); e.stopPropagation(); cancelEdit(); }
       });
     }
 
@@ -2144,7 +2308,8 @@
     bind();
     renderBar();
     renderModal();
-    /* 快捷语栏占位后重算会话区高度，保证发送/清空按钮不被裁切 */
+    /* 供 typing 状态条显示/隐藏时重算会话区高度 */
+    window.vxQuickReplyFit=scheduleFit;
     var panel=el('chat_panel');
     if(panel && window.MutationObserver){
       try{
@@ -2153,7 +2318,6 @@
     }
     window.addEventListener('resize', scheduleFit);
     scheduleFit();
-    /* 若上次有未完成的编辑草稿，保留在草稿中，打开弹窗时恢复 */
   }
 
   if(document.readyState==='loading'){
@@ -2183,6 +2347,875 @@
     var ta = document.getElementById('send-textarea');
     if(ta && ta.getAttribute('data-vx-enter')){ clearInterval(vxTimer); }
   }, 1000);
+})();
+</script>
+<script id="vx-chat-features-js">
+/* ===================== 会话增强：已读状态 / 引用回复 / 撤回 =====================
+ * 后端契约（字段缺失时按默认处理，兼容旧响应）：
+ *  - list/send 消息字段：read_status(0未读/1已读)、quote_id、quote_content、delete_status(-1=已撤回)
+ *  - readstatus.action?token=&partyid= 返回 {code:"0", data:[{id, read_status, delete_status}, ...]}
+ *  - 撤回沿用 deleteOnlineChatMessage.action，后端会同时把 read_status 重置为 0
+ */
+(function(){
+  'use strict';
+
+  var READ_POLL_MS = 9000;
+  var quote = { id: '', content: '' };
+  var readBusy = false;
+  var readLast = 0;
+
+  function byId(id){ return document.getElementById(String(id)); }
+  function str(v){ return (v === null || v === undefined) ? '' : String(v); }
+  function escHtml(s){
+    return str(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                 .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function trimText(txt, max){
+    var t = str(txt).replace(/\s+/g,' ').trim();
+    if(t.length > max){ t = t.slice(0, max) + '…'; }
+    return t;
+  }
+  function isOwn(m){ return str(m.send_receive) === 'receive'; }
+  function isRecalled(m){ return str(m.delete_status) === '-1'; }
+
+  /* ---------------- 已读状态 ---------------- */
+  function setReadTag($li, value){
+    var read = str(value) === '1';
+    var $tag = $li.children('.vx-read-tag');
+    if(!$tag.length){ $tag = $('<span class="vx-read-tag"></span>'); $li.append($tag); }
+    $tag.text(read ? '已读' : '未读');
+    $tag.removeClass('vx-read-yes vx-read-no').addClass(read ? 'vx-read-yes' : 'vx-read-no');
+    $li.attr('data-vx-read', read ? '1' : '0');
+  }
+  function removeReadTag($li){
+    $li.children('.vx-read-tag').remove();
+    $li.removeAttr('data-vx-read');
+  }
+
+  /* ---------------- 撤回状态 ---------------- */
+  function setRecalledTag($li){
+    $li.attr('data-vx-recalled', '1');
+    $li.addClass('color-gray');
+    if(!$li.children('.vx-recalled-tag').length){
+      $li.append('<span class="vx-recalled-tag">已撤回</span>');
+    }
+    removeReadTag($li);
+    $li.children('.vx-msg-actions').remove();
+  }
+
+  /* ---------------- 引用块 ---------------- */
+  function decorateQuote($el, $bubble, content){
+    var shown = trimText(content, 140);
+    if($bubble.is('p')){
+      var $q = $bubble.children('.vx-quote-block');
+      if($q.length){
+        $q.find('.vx-quote-text').text(shown);
+      }else{
+        $bubble.prepend('<span class="vx-quote-block"><span class="vx-quote-text">' + escHtml(shown) + '</span></span>');
+      }
+    }else{
+      var $out = $el.children('.vx-quote-outside');
+      var html = '<div class="vx-quote-outside"><span class="vx-quote-text">' + escHtml(shown) + '</span></div>';
+      if($out.length){ $out.replaceWith(html); }else{ $bubble.before(html); }
+    }
+  }
+  function removeQuoteBlocks($el){
+    $el.find('.vx-quote-block').remove();
+    $el.find('.vx-quote-outside').remove();
+  }
+
+  /* ---------------- 悬停操作按钮（引用 / 撤回） ---------------- */
+  function ensureActions($li, own, recalled){
+    if(recalled){ $li.children('.vx-msg-actions').remove(); return; }
+    var $acts = $li.children('.vx-msg-actions');
+    if(!$acts.length){
+      $acts = $('<span class="vx-msg-actions"></span>');
+      $('<button type="button" class="vx-msg-act vx-msg-act-quote" title="引用回复">引用</button>').appendTo($acts);
+      $li.append($acts);
+    }
+    /* 引用旁边新增「复制」按钮：复制该条消息原文（幂等补挂） */
+    if(!$acts.children('.vx-msg-act-copy').length){
+      var $copyBtn=$('<button type="button" class="vx-msg-act vx-msg-act-copy" title="复制原文">复制</button>');
+      var $quoteBtn=$acts.children('.vx-msg-act-quote');
+      if($quoteBtn.length){ $copyBtn.insertAfter($quoteBtn); }else{ $acts.append($copyBtn); }
+    }
+    var $recall = $acts.children('.vx-msg-act-recall');
+    if(own && !$recall.length){
+      $('<button type="button" class="vx-msg-act vx-msg-act-recall" title="撤回该消息">撤回</button>').appendTo($acts);
+    }else if(!own && $recall.length){
+      $recall.remove();
+    }
+  }
+
+  /* ---------------- 单条消息装饰（幂等） ---------------- */
+  function decorateOne(m){
+    if(!m || m.id === undefined || m.id === null || m.id === ''){ return; }
+    var el = byId(m.id);
+    if(!el){ return; }
+    var $el = $(el);
+    var $bubble = $el.find('.ballon').first();
+    if(!$bubble.length){ return; }
+    var $li = $bubble.closest('li');
+    if(!$li.length){ return; }
+
+    var own = isOwn(m) || $li.hasClass('right-msg');
+    var recalled = isRecalled(m);
+
+    $li.addClass('vx-msg-row');
+    if(own){ $li.addClass('vx-msg-own').removeClass('vx-msg-other'); }
+    else { $li.addClass('vx-msg-other').removeClass('vx-msg-own'); }
+    $li.attr('data-vx-mid', str(m.id));
+
+    var qc = str(m.quote_content);
+    if(qc){ decorateQuote($el, $bubble, qc); }
+    else { removeQuoteBlocks($el); }
+
+    if(recalled){
+      setRecalledTag($li);
+      ensureActions($li, own, true);
+    }else if(own){
+      setReadTag($li, m.read_status);
+      ensureActions($li, true, false);
+    }else{
+      removeReadTag($li);
+      ensureActions($li, false, false);
+    }
+
+    /* 引用按钮需要的内容原文（图片按 [图片] 处理） */
+    var qtext = (str(m.type) === 'img') ? '[图片]' : str(m.content);
+    $li.attr('data-vx-content', qtext);
+    /* 复制按钮使用接口返回的原始 content（未翻译、未解码、未拼接引用块）；图片消息不显示复制 */
+    $li.attr('data-vx-raw', str(m.content));
+    $li.attr('data-vx-type', str(m.type));
+    if(str(m.type) === 'img'){ $li.children('.vx-msg-actions').children('.vx-msg-act-copy').remove(); }
+  }
+
+  function decorateMessages(list){
+    if(!list || !list.length){ return; }
+    for(var i = 0; i < list.length; i++){
+      try{ decorateOne(list[i]); }catch(e){}
+    }
+  }
+
+  /* ---------------- 引用条 ---------------- */
+  function setQuote(mid, content){
+    quote.id = str(mid);
+    quote.content = str(content);
+    var bar = byId('vx-quote-bar');
+    if(!bar){ return; }
+    var txt = bar.querySelector('.vx-quote-bar-text');
+    if(txt){ txt.textContent = trimText(quote.content, 60) || '（无内容）'; }
+    bar.classList.add('vx-on');
+  }
+  function clearQuote(){
+    quote.id = '';
+    quote.content = '';
+    var bar = byId('vx-quote-bar');
+    if(bar){
+      bar.classList.remove('vx-on');
+      var txt = bar.querySelector('.vx-quote-bar-text');
+      if(txt){ txt.textContent = ''; }
+    }
+  }
+
+  /* ---------------- 已读状态定时刷新 ---------------- */
+  function applyReadStatus(list){
+    if(!list || !list.length){ return; }
+    for(var i = 0; i < list.length; i++){
+      var r = list[i];
+      if(!r || r.id === undefined || r.id === null){ continue; }
+      var el = byId(r.id);
+      if(!el){ continue; }
+      var $li = $(el).find('li.right-msg').first();
+      if(!$li.length){ continue; }
+      if(str(r.delete_status) === '-1'){
+        setRecalledTag($li);
+      }else{
+        setReadTag($li, r.read_status);
+        if($li.hasClass('color-gray')){
+          $li.removeClass('color-gray');
+          $li.children('.vx-recalled-tag').remove();
+          $li.removeAttr('data-vx-recalled');
+        }
+      }
+    }
+  }
+
+  function refreshReadStatus(force){
+    if(readBusy){ return; }
+    var token = $('#chat_token').val();
+    var partyid = $('#partyid').val();
+    if(!token || !partyid){ return; }
+    var panel = byId('chat_panel');
+    if(panel && panel.style && panel.style.display === 'none'){ return; }
+    var now = new Date().getTime();
+    if(!force && now - readLast < 3000){ return; }
+    readLast = now;
+    readBusy = true;
+    $.ajax({
+      type: 'GET',
+      data: { token: token, partyid: partyid },
+      url: '<%=basePath%>public/newAdminOnlineChatAction!readstatus.action',
+      success: function(data){
+        var res = null;
+        try{ res = (typeof data === 'string') ? $.parseJSON(data) : data; }catch(e){ res = null; }
+        if(res && (res.code == 0 || res.code === '0') && res.data && res.data.length){
+          applyReadStatus(res.data);
+        }
+      },
+      complete: function(){ readBusy = false; },
+      error: function(){ readBusy = false; }
+    });
+  }
+
+  /* ---------------- 轻提示 ---------------- */
+  function toast(msg){
+    try{
+      if(typeof window.swal === 'function'){ setTimeout(function(){ window.swal(msg); }, 250); }
+    }catch(e){}
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  function bind(){
+    var $doc = $(document);
+
+    /* 引用按钮 */
+    $doc.on('click', '.vx-msg-act-quote', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var $li = $(this).closest('li');
+      var mid = $li.attr('data-vx-mid');
+      if(!mid){ return; }
+      setQuote(mid, $li.attr('data-vx-content') || '');
+      var ta = byId('send-textarea');
+      if(ta){ try{ ta.focus(); }catch(e){} }
+    });
+
+    /* 撤回按钮（客服自己发送、未撤回的消息） */
+    $doc.on('click', '.vx-msg-act-recall', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var $li = $(this).closest('li');
+      var mid = $li.attr('data-vx-mid');
+      if(!mid || $li.hasClass('color-gray')){ return; }
+      function doRecall(){
+        $.ajax({
+          type: 'GET',
+          data: { message_id: mid, token: $('#chat_token').val() },
+          url: '<%=basePath%>public/newAdminOnlineChatAction!deleteOnlineChatMessage.action',
+          success: function(data){
+            var res = null;
+            try{ res = (typeof data === 'string') ? $.parseJSON(data) : data; }catch(e){ res = null; }
+            if(res && (res.code == 0 || res.code === '0')){
+              if(typeof vxOnRecalled === 'function'){ vxOnRecalled($li); }
+              toast('已撤回！');
+              if(typeof vxRefreshReadSoon === 'function'){ vxRefreshReadSoon(); }
+            }else{
+              toast((res && res.msg) ? res.msg : '撤回失败');
+            }
+          },
+          error: function(){ toast('撤回失败，请稍后重试'); }
+        });
+      }
+      if(typeof window.swal === 'function'){
+        window.swal({
+          title: '是否确认撤回?',
+          text: '撤回后该消息将显示为已撤回',
+          type: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#DD6B55',
+          confirmButtonText: '确认',
+          cancelButtonText: '取消'
+        }, function(isConfirm){ if(isConfirm){ doRecall(); } });
+      }else if(window.confirm('是否确认撤回?')){
+        doRecall();
+      }
+    });
+
+    /* 取消引用 */
+    $doc.on('click', '#vx-quote-cancel', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      clearQuote();
+    });
+
+    /* 切换会话时清空引用条 */
+    if(typeof window.clearChatList === 'function'){
+      var origClearChatList = window.clearChatList;
+      window.clearChatList = function(){
+        try{ clearQuote(); }catch(e){}
+        return origClearChatList.apply(this, arguments);
+      };
+    }
+
+    setInterval(function(){ refreshReadStatus(false); }, READ_POLL_MS);
+    setTimeout(function(){ refreshReadStatus(true); }, 1500);
+  }
+
+  /* 暴露给页面既有逻辑（sendMsg / 右键撤回）调用 */
+  window.vxDecorateMessages = decorateMessages;
+  window.vxQuoteGetId = function(){ return quote.id; };
+  window.vxQuoteGetContent = function(){ return quote.content; };
+  window.vxQuoteClear = clearQuote;
+  window.vxQuoteSet = setQuote;
+  window.vxRefreshReadSoon = function(){ setTimeout(function(){ refreshReadStatus(true); }, 1200); };
+  window.vxOnRecalled = function($li){
+    try{
+      if(!$li || !$li.length){ return; }
+      setRecalledTag($li);
+      ensureActions($li, true, true);
+    }catch(e){}
+  };
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', bind);
+  }else{
+    bind();
+  }
+})();
+</script>
+<style id="vx-task4-css">
+/* ===================== task4：快捷语中英对照 / 消息翻译 / 对方输入状态 ===================== */
+#vx-typing-bar{display:none;align-items:center;gap:10px;margin:0 20px 6px;padding:6px 10px;background:#fff8e6;border:1px solid #f5d98b;border-left:3px solid #f0a020;border-radius:6px;font-size:12px;color:#7a5a00;box-sizing:border-box}
+#vx-typing-bar.vx-on{display:flex}
+#vx-typing-bar .vx-typing-label{flex:0 0 auto;font-weight:600;color:#8a6100}
+#vx-typing-bar .vx-typing-dots{display:inline-block;margin-left:1px}
+#vx-typing-bar .vx-typing-dots i{display:inline-block;font-style:normal;animation:vxTypingBlink 1.2s infinite}
+#vx-typing-bar .vx-typing-dots i:nth-child(2){animation-delay:.2s}
+#vx-typing-bar .vx-typing-dots i:nth-child(3){animation-delay:.4s}
+@keyframes vxTypingBlink{0%,60%,100%{opacity:.2}30%{opacity:1}}
+#vx-typing-bar .vx-typing-draft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8a6d1f}
+.vx-qr-textwrap{flex:1 1 auto;min-width:0;display:block}
+.vx-qr-item .vx-qr-zh{display:block;color:#24292f;font-size:13px;line-height:1.55;word-break:break-all;white-space:pre-wrap}
+.vx-qr-item .vx-qr-text-en{display:block;color:#8a95a1;font-size:12px;line-height:1.5;margin-top:2px;word-break:break-all;font-style:italic;white-space:pre-wrap}
+.vx-qr-item .vx-qr-text-en.vx-qr-missing{color:#d46b6b;font-style:normal}
+.vx-qr-editrow.vx-qr-editrow-pair{flex-wrap:wrap}
+.vx-qr-editrow.vx-qr-editrow-pair input{flex:1 1 45%}
+.vx-trans{display:block;margin:3px 0 0;padding:3px 8px 4px;border-left:2px solid #c7d2de;background:#f7f9fb;border-radius:3px;font-size:12px;line-height:17px;color:#8a919c;text-align:left;max-width:80%;box-sizing:border-box}
+.right-msg .vx-trans{margin-left:auto}
+.vx-trans .vx-trans-head{display:flex;align-items:center;gap:6px;color:#98a2ad;font-size:11px;line-height:15px}
+.vx-trans .vx-trans-label{flex:0 0 auto}
+.vx-trans .vx-trans-refresh{border:0;background:transparent;color:#1890ff;font-size:12px;line-height:15px;cursor:pointer;padding:0 2px;outline:none}
+.vx-trans .vx-trans-refresh:hover{text-decoration:underline}
+.vx-trans .vx-trans-text{font-style:italic;color:#7d8894;margin-top:1px;max-height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;cursor:pointer;word-break:break-word}
+.vx-trans.vx-trans-open .vx-trans-text{max-height:none;-webkit-line-clamp:unset;display:block}
+.vx-trans.vx-trans-loading .vx-trans-text{color:#a8b0ba}
+.vx-trans.vx-trans-error .vx-trans-label{color:#d46b6b}
+</style>
+<script id="vx-chat-translate-typing-js">
+/* ===================== 消息自动翻译（多语种 / 中文方向自动判断）+ 刷新 / 对方输入状态 + 草稿 =====================
+ * 翻译：POST /realtime/translate {target, texts:[...]} → {translations:{原文:译文}, langs:{原文:语言代码}}
+ *   方向规则（每条消息独立判断）：
+ *     - 中文（langs 以 zh 开头，如 zh/zh-CN/zh-TW/zh-Hans）→ target=en，标签「中文→EN」；
+ *     - 其它所有语言（含英语 de/pl/en/cs/sk/hu/ro/hr/sl/sr/bg/fr/...）→ target=zh-CN，
+ *       标签「<源语言中文名>→中文」，如「德语→中文」「波兰语→中文」「英语→中文」。
+ *   先按字符集做本地 routing（含汉字且无假名/韩文 → 中文），服务端 langs 与 routing 不一致时自动重试纠正。
+ *   异步、批量、按消息 id+原文+目标语言缓存；老消息/撤回消息/图片不翻译；引用块文本不计入正文。
+ * 输入状态：GET public/newAdminOnlineChatAction!typing.action?token=&partyid= 2.5s 轮询
+ *   - typing=true → 显示 “对方正在输入…” + 草稿（中文）；typing=false → 隐藏；无会话/无 token 不轮询。
+ */
+(function(){
+  'use strict';
+
+  var TRANS_URL='/realtime/translate';
+  var TARGET_EN='en';
+  var TARGET_ZH='zh-CN';
+  var SCAN_DEBOUNCE=260;
+
+  /* 语言代码 → 中文名（zh-* 归一为中文；中欧语种已补齐） */
+  var LANG_NAMES={
+    'zh':'中文','zh-cn':'中文','zh-tw':'中文','zh-hans':'中文','zh-hant':'中文','yue':'粤语',
+    'en':'英语','pl':'波兰语','de':'德语','de-at':'德语','de-ch':'德语',
+    'cs':'捷克语','sk':'斯洛伐克语','hu':'匈牙利语','ro':'罗马尼亚语','hr':'克罗地亚语',
+    'sl':'斯洛文尼亚语','sr':'塞尔维亚语','bg':'保加利亚语','bs':'波斯尼亚语','mk':'马其顿语',
+    'fr':'法语','it':'意大利语','es':'西班牙语','pt':'葡萄牙语','nl':'荷兰语',
+    'da':'丹麦语','sv':'瑞典语','no':'挪威语','nb':'挪威语','nn':'挪威语','fi':'芬兰语',
+    'ru':'俄语','uk':'乌克兰语','be':'白俄罗斯语','tr':'土耳其语','ja':'日语','ko':'韩语',
+    'vi':'越南语','th':'泰语','ar':'阿拉伯语','he':'希伯来语','id':'印尼语','ms':'马来语',
+    'hi':'印地语','el':'希腊语','fa':'波斯语','lt':'立陶宛语','lv':'拉脱维亚语','et':'爱沙尼亚语',
+    'ca':'加泰罗尼亚语','eu':'巴斯克语','gl':'加利西亚语','sq':'阿尔巴尼亚语','az':'阿塞拜疆语',
+    'ka':'格鲁吉亚语','hy':'亚美尼亚语','kk':'哈萨克语','uz':'乌兹别克语','tl':'菲律宾语','sw':'斯瓦希里语'
+  };
+  function langName(code){
+    if(!code) return '';
+    var k=String(code).toLowerCase();
+    if(LANG_NAMES[k]) return LANG_NAMES[k];
+    var base=k.split('-')[0];
+    if(LANG_NAMES[base]) return LANG_NAMES[base];
+    return String(code);
+  }
+  function isZhLang(code){
+    if(!code) return false;
+    return String(code).toLowerCase().split('-')[0] === 'zh';
+  }
+  /* 本地 routing 提示：含汉字且不含日文假名/韩文 → 视为中文；其余交给服务端 langs 判断并自动纠正 */
+  function isLikelyChinese(text){
+    return /[\u4E00-\u9FFF\u3400-\u4DBF]/.test(text) && !/[\u3040-\u30FF\uAC00-\uD7AF]/.test(text);
+  }
+  function targetFor(text){ return isLikelyChinese(text) ? TARGET_EN : TARGET_ZH; }
+  function norm(s){ return String(s==null?'':s).replace(/\s+/g,' ').trim(); }
+
+  var CACHE = {};  /* mid -> {text, target, status:'loading|done|error|skip', trans, lang} */
+  var queue = [];
+  var flushTimer = null;
+  var scanTimer = null;
+
+  function $(sel){ return window.jQuery ? window.jQuery(sel) : null; }
+  function getConv(){ return document.querySelector('.conv'); }
+
+  /* 读取消息气泡正文（去掉引用块文本；图片/撤回/空内容返回 null） */
+  function readBubble($div){
+    if(!$div || !$div.length) return null;
+    var $bubble=$div.find('.ballon').first();
+    if(!$bubble.length) return null;
+    if($bubble.is('img')) return null;
+    var $li=$bubble.closest('li');
+    if(!$li.length) return null;
+    if($li.hasClass('color-gray') || $li.attr('data-vx-recalled')==='1') return null;
+    var full=norm($bubble.text());
+    if(!full) return null;
+    var $qb=$bubble.find('.vx-quote-block');
+    if($qb.length){
+      var q=norm($qb.text());
+      if(q && full.indexOf(q)===0){ full=norm(full.slice(q.length)); }
+    }
+    if(!full) return null;
+    return { li:$li, bubble:$bubble, text:full };
+  }
+  function readContentByMid(mid){
+    if(!mid) return null;
+    var el=document.getElementById(String(mid));
+    if(!el) return null;
+    return readBubble($(el));
+  }
+  function needTranslate(text){
+    return !!(text && text.length >= 2);
+  }
+
+  function postTranslate(texts, target, cb){
+    var done=false;
+    function finish(ok, res){
+      if(done) return;
+      done=true;
+      cb(ok, res);
+    }
+    var timer=setTimeout(function(){ finish(false, null); }, 12000);
+    try{
+      fetch(TRANS_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ target:target, texts:texts })
+      }).then(function(r){ return r.json(); }).then(function(res){
+        clearTimeout(timer);
+        if(res && (res.code==='0' || res.code===0)){ finish(true, res); }
+        else { finish(false, null); }
+      }).catch(function(){ clearTimeout(timer); finish(false, null); });
+    }catch(e){ clearTimeout(timer); finish(false, null); }
+  }
+
+  function enqueue(mid, text, target){
+    for(var i=0;i<queue.length;i++){
+      if(queue[i].mid===mid){
+        if(queue[i].text===text && queue[i].target===target) return;
+        queue.splice(i,1);
+        break;
+      }
+    }
+    queue.push({ mid:mid, text:text, target:target });
+    if(!flushTimer) flushTimer=setTimeout(flush, 420);
+  }
+
+  /* 将一次接口结果应用到某批消息；routing 与 langs 不一致时自动换目标语言重试一次 */
+  function applyTextResult(target, text, mids, ok, res){
+    var tr=ok ? ((res.translations || {})[text] || '') : '';
+    var lg=ok ? ((res.langs || {})[text] || '') : '';
+    var zh=isZhLang(lg);
+    for(var i=0;i<mids.length;i++){
+      var mid=mids[i];
+      var cur=CACHE[mid];
+      if(!cur || cur.text!==text) continue;
+      if(!ok){ CACHE[mid]={ text:text, target:target, status:'error' }; continue; }
+      if(target===TARGET_EN && lg && !zh){
+        CACHE[mid]={ text:text, target:TARGET_ZH, status:'loading' };
+        enqueue(mid, text, TARGET_ZH);
+        continue;
+      }
+      if(target===TARGET_ZH && zh){
+        CACHE[mid]={ text:text, target:TARGET_EN, status:'loading' };
+        enqueue(mid, text, TARGET_EN);
+        continue;
+      }
+      if(target===TARGET_EN && zh){
+        /* 中文→EN：译文与原文相同视为无有效英文译文，隐藏 */
+        if(tr && norm(tr)!==norm(text)){ CACHE[mid]={ text:text, target:target, status:'done', trans:tr, lang:lg }; }
+        else { CACHE[mid]={ text:text, target:target, status:'skip', lang:lg }; }
+      }else{
+        /* 外语→中文：只要有译文就展示（英语消息也展示「英语→中文」） */
+        if(tr){ CACHE[mid]={ text:text, target:target, status:'done', trans:tr, lang:lg }; }
+        else { CACHE[mid]={ text:text, target:target, status:'skip', lang:lg }; }
+      }
+    }
+  }
+
+  function flush(){
+    flushTimer=null;
+    var batch=queue.splice(0, 24);
+    if(!batch.length) return;
+    var groups={};
+    for(var i=0;i<batch.length;i++){
+      var b=batch[i];
+      if(!CACHE[b.mid] || CACHE[b.mid].text!==b.text || CACHE[b.mid].target!==b.target){
+        CACHE[b.mid]={ text:b.text, target:b.target, status:'loading' };
+      }
+      var g=groups[b.target];
+      if(!g){ g=groups[b.target]={ texts:[], byText:{} }; }
+      if(!g.byText[b.text]){ g.byText[b.text]=[]; g.texts.push(b.text); }
+      g.byText[b.text].push(b.mid);
+    }
+    var targets=Object.keys(groups);
+    var remaining=targets.length;
+    function afterAll(){
+      scan();
+      if(queue.length){ flushTimer=setTimeout(flush, 200); }
+    }
+    if(!remaining){ afterAll(); return; }
+    for(var t=0;t<targets.length;t++){
+      (function(target){
+        var g=groups[target];
+        postTranslate(g.texts, target, function(ok, res){
+          for(var k=0;k<g.texts.length;k++){
+            var txt=g.texts[k];
+            applyTextResult(target, txt, g.byText[txt], ok, res);
+          }
+          remaining--;
+          if(remaining===0) afterAll();
+        });
+      })(targets[t]);
+    }
+  }
+
+  function removeTrans($div){
+    $div.find('.vx-trans').remove();
+  }
+
+  function labelFor(cache){
+    if(cache.status==='loading') return '翻译中…';
+    if(cache.status==='error') return '翻译失败';
+    if(cache.status!=='done') return '';
+    var src=langName(cache.lang);
+    if(cache.target===TARGET_EN){ return '译 · '+(src||'中文')+'→EN'; }
+    return '译 · '+(src||'自动')+'→中文';
+  }
+
+  function renderTrans($div, info, cache){
+    var $li=info.li;
+    var $trans=$li.children('.vx-trans');
+    if(!$trans.length){
+      $trans=$('<div class="vx-trans"></div>');
+      var $head=$('<div class="vx-trans-head"></div>');
+      $head.append('<span class="vx-trans-label"></span>');
+      $head.append('<button type="button" class="vx-trans-refresh" title="刷新翻译">↻</button>');
+      $trans.append($head);
+      $trans.append('<div class="vx-trans-text"></div>');
+      info.bubble.after($trans);
+    }
+    var status=cache.status;
+    var label=labelFor(cache);
+    var text=(status==='done') ? cache.trans : '';
+    var sign=status+'|'+label+'|'+text;
+    if($trans.attr('data-vx-sign')!==sign){
+      $trans.attr('data-vx-sign', sign);
+      $trans.find('.vx-trans-label').text(label);
+      $trans.find('.vx-trans-text').text(text);
+      $trans.find('.vx-trans-refresh').css('display', (status==='loading') ? 'none' : '');
+      $trans.toggleClass('vx-trans-loading', status==='loading');
+      $trans.toggleClass('vx-trans-error', status==='error');
+    }
+  }
+
+  function scan(){
+    scanTimer=null;
+    if(!window.jQuery) return;
+    var conv=getConv();
+    if(!conv) return;
+    var $conv=$(conv);
+    $conv.find('div[id]').each(function(){
+      var id=this.id;
+      if(!id) return;
+      var $div=$(this);
+      var info=readBubble($div);
+      if(!info){ removeTrans($div); return; }
+      var text=info.text;
+      if(!needTranslate(text)){ removeTrans($div); return; }
+      var target=targetFor(text);
+      var cache=CACHE[id];
+      if(cache && cache.text===text && cache.target===target){
+        if(cache.status==='skip'){ removeTrans($div); return; }
+        renderTrans($div, info, cache);
+        return;
+      }
+      CACHE[id]={ text:text, target:target, status:'loading' };
+      renderTrans($div, info, CACHE[id]);
+      enqueue(id, text, target);
+    });
+    /* 清理已不存在的消息缓存 */
+    try{
+      var ids={};
+      $conv.find('div[id]').each(function(){ if(this.id) ids[this.id]=1; });
+      for(var k in CACHE){ if(!ids[k]) delete CACHE[k]; }
+    }catch(e){}
+  }
+  function scheduleScan(){
+    if(scanTimer) return;
+    scanTimer=setTimeout(scan, SCAN_DEBOUNCE);
+  }
+
+  /* 刷新翻译按钮：清缓存后用对应方向重新请求 */
+  if(window.jQuery){
+    $(document).on('click', '.vx-trans-refresh', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var $trans=$(this).closest('.vx-trans');
+      var $li=$trans.closest('li');
+      var $div=$li.closest('div[id]');
+      var mid=$div.attr('id');
+      if(!mid) return;
+      var info=readBubble($div);
+      if(!info) return;
+      var text=info.text;
+      var target=targetFor(text);
+      CACHE[mid]={ text:text, target:target, status:'loading' };
+      renderTrans($div, info, CACHE[mid]);
+      postTranslate([text], target, function(ok, res){
+        applyTextResult(target, text, [mid], ok, res);
+        scan();
+      });
+    });
+    $(document).on('click', '.vx-trans-text', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      $(this).closest('.vx-trans').toggleClass('vx-trans-open');
+    });
+  }
+
+  /* DOM 变化 → 自动补翻译（新消息、引用块、撤回标签都会触发） */
+  function startObserver(){
+    var conv=getConv();
+    if(!conv || !window.MutationObserver) return;
+    if(conv.getAttribute('data-vx-trans-observed')==='1') return;
+    conv.setAttribute('data-vx-trans-observed','1');
+    try{
+      new MutationObserver(scheduleScan).observe(conv, { childList:true, subtree:true });
+    }catch(e){}
+  }
+
+  /* ---------------- 对方输入状态 / 草稿 ---------------- */
+  var TYPING_POLL_MS=2500;
+  var typingBusy=false;
+  var typingLastParty='';
+
+  function typingBar(){ return document.getElementById('vx-typing-bar'); }
+  function hideTyping(){
+    var bar=typingBar();
+    if(bar && bar.classList.contains('vx-on')){
+      bar.classList.remove('vx-on');
+      if(typeof window.vxQuickReplyFit==='function'){ try{ window.vxQuickReplyFit(); }catch(e){} }
+    }
+  }
+  function showTyping(d){
+    var bar=typingBar();
+    if(!bar) return;
+    var draft=norm(d && d.draft_zh ? d.draft_zh : '');
+    var draftEl=bar.querySelector('.vx-typing-draft');
+    if(draftEl){
+      if(draft){
+        draftEl.style.display='';
+        draftEl.textContent='草稿（中文）：'+draft;
+        draftEl.title=draft;
+      }else{
+        draftEl.style.display='none';
+        draftEl.textContent='';
+        draftEl.removeAttribute('title');
+      }
+    }
+    var wasOn=bar.classList.contains('vx-on');
+    bar.classList.add('vx-on');
+    if(!wasOn && typeof window.vxQuickReplyFit==='function'){ try{ window.vxQuickReplyFit(); }catch(e){} }
+  }
+  function fetchTyping(){
+    if(typingBusy) return;
+    var $j=window.jQuery;
+    if(!$j) return;
+    var bar=typingBar();
+    if(!bar) return;
+    var panel=document.getElementById('chat_panel');
+    if(panel && panel.style && panel.style.display==='none'){ hideTyping(); typingLastParty=''; return; }
+    var token=$j('#chat_token').val();
+    var partyid=$j('#partyid').val();
+    if(!token || !partyid){ hideTyping(); typingLastParty=''; return; }
+    typingLastParty=String(partyid);
+    typingBusy=true;
+    $j.ajax({
+      type:'GET',
+      data:{ token:token, partyid:partyid },
+      url:'<%=basePath%>public/newAdminOnlineChatAction!typing.action',
+      timeout:8000,
+      success:function(data){
+        var res=null;
+        try{ res=(typeof data==='string') ? $j.parseJSON(data) : data; }catch(e){ res=null; }
+        if(String($j('#partyid').val())!==String(partyid)){ hideTyping(); return; }
+        var d=res && res.data;
+        if(res && (res.code==='0' || res.code===0) && d && d.typing){ showTyping(d); }
+        else { hideTyping(); }
+      },
+      complete:function(){ typingBusy=false; },
+      error:function(){ typingBusy=false; hideTyping(); }
+    });
+  }
+  function typingTick(){
+    if(!window.jQuery) return;
+    var $j=window.jQuery;
+    var partyid=String($j('#partyid').val() || '');
+    var token=String($j('#chat_token').val() || '');
+    if(!partyid || !token){ hideTyping(); typingLastParty=''; return; }
+    if(partyid!==typingLastParty){ typingLastParty=partyid; fetchTyping(); return; }
+    fetchTyping();
+  }
+
+  /* 切换会话时立刻隐藏状态条 */
+  if(typeof window.clearChatList==='function'){
+    var origClearChatList=window.clearChatList;
+    window.clearChatList=function(){
+      try{ hideTyping(); typingLastParty=''; }catch(e){}
+      return origClearChatList.apply(this, arguments);
+    };
+  }
+
+  function boot(){
+    startObserver();
+    scan();
+    setInterval(scan, 6000);
+    setTimeout(function(){ startObserver(); scan(); }, 1200);
+    setInterval(typingTick, TYPING_POLL_MS);
+    setTimeout(typingTick, 900);
+    window.vxScanTranslations=scan;
+    window.vxTranslateCache=CACHE;
+    window.vxTypingTick=typingTick;
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded', boot);
+  }else{
+    boot();
+  }
+})();
+</script>
+<style id="vx-msg-copy-css">
+#vx-copy-toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(8px);background:#2b3440;color:#fff;border-radius:8px;padding:8px 16px;font-size:13px;line-height:1.4;z-index:1000001;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:70vw;box-sizing:border-box}
+#vx-copy-toast.vx-copy-toast-show{opacity:1;transform:translateX(-50%) translateY(0)}
+.vx-msg-act-copy:hover{background:#f2f8ff;color:#1890ff}
+</style>
+<script id="vx-chat-copy-js">
+/* ===================== 消息「复制」按钮：复制接口返回的原始 content =====================
+ * 按钮由 vx-chat-features-js 的 ensureActions 挂到 .vx-msg-actions 中（引用右侧）；
+ * 复制优先 navigator.clipboard.writeText，失败降级 textarea + document.execCommand('copy')；
+ * 成功/失败均用小 toast 轻提示（非阻塞）；图片消息不显示复制按钮。
+ */
+(function(){
+  'use strict';
+
+  var toastEl = null;
+  var toastTimer = null;
+
+  function ensureToast(){
+    if(toastEl && toastEl.parentNode) return toastEl;
+    toastEl = document.getElementById('vx-copy-toast');
+    if(!toastEl){
+      toastEl = document.createElement('div');
+      toastEl.id = 'vx-copy-toast';
+      document.body.appendChild(toastEl);
+    }
+    return toastEl;
+  }
+  function toast(msg){
+    try{
+      var el = ensureToast();
+      if(!el) return;
+      el.textContent = String(msg || '');
+      el.classList.add('vx-copy-toast-show');
+      if(toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+      toastTimer = setTimeout(function(){
+        el.classList.remove('vx-copy-toast-show');
+        toastTimer = null;
+      }, 1800);
+    }catch(e){}
+  }
+
+  function fallbackCopy(text, done){
+    var ta = null;
+    try{
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      var ok = false;
+      try{
+        ta.focus();
+        ta.select();
+        try{ ta.setSelectionRange(0, ta.value.length); }catch(e1){}
+        ok = document.execCommand('copy');
+      }catch(e2){ ok = false; }
+      done(!!ok);
+    }catch(e3){
+      done(false);
+    }finally{
+      try{ if(ta && ta.parentNode) ta.parentNode.removeChild(ta); }catch(e4){}
+    }
+  }
+
+  function copyText(text, done){
+    var finished = false;
+    function finish(ok){
+      if(finished) return;
+      finished = true;
+      try{ done(!!ok); }catch(e){}
+    }
+    try{
+      if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+        navigator.clipboard.writeText(text).then(function(){ finish(true); }, function(){ fallbackCopy(text, finish); });
+        return;
+      }
+    }catch(e){}
+    fallbackCopy(text, finish);
+  }
+
+  function bind(){
+    if(!window.jQuery) return;
+    var $ = window.jQuery;
+    $(document).on('click', '.vx-msg-act-copy', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var $btn = $(this);
+      var $li = $btn.closest('li');
+      var raw = $li.attr('data-vx-raw');
+      var type = $li.attr('data-vx-type') || 'text';
+      if(type === 'img'){ toast('图片消息不支持复制文本'); return; }
+      if(raw === undefined || raw === null || raw === ''){ toast('该消息没有可复制的文本'); return; }
+      copyText(String(raw), function(ok){
+        toast(ok ? '已复制' : '复制失败，请手动选择复制');
+      });
+    });
+    window.vxCopyMessageText = copyText;
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', bind);
+  }else{
+    bind();
+  }
 })();
 </script>
 </body>

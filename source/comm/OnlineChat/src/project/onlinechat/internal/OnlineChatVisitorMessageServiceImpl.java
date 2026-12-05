@@ -31,6 +31,12 @@ public class OnlineChatVisitorMessageServiceImpl implements OnlineChatVisitorMes
 	
 	@Override
 	public OnlineChatMessage saveSend(String ip, String type, String send_receive, String content, String username) {
+		return saveSend(ip, type, send_receive, content, username, null, null);
+	}
+
+	@Override
+	public OnlineChatMessage saveSend(String ip, String type, String send_receive, String content, String username,
+			String quoteId, String quoteContent) {
 		OnlineChatMessage onlineChatMessage = new OnlineChatMessage();
 		onlineChatMessage.setType(type);
 		onlineChatMessage.setSend_receive(send_receive);
@@ -38,6 +44,8 @@ public class OnlineChatVisitorMessageServiceImpl implements OnlineChatVisitorMes
 		onlineChatMessage.setCreateTime(new Date());
 		onlineChatMessage.setUsername(username);
 		onlineChatMessage.setIp(ip);
+		onlineChatMessage.setQuote_id(quoteId);
+		onlineChatMessage.setQuote_content(quoteContent);
 
 		ApplicationUtil.executeInsert(onlineChatMessage);
 		

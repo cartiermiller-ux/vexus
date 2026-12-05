@@ -17,8 +17,44 @@ public interface OnlineChatMessageService {
 	 */
 	public List<MessageUser> cacheGetMessageUserPage(int pageNo, int pageSize, String username);
 
+	/**
+	 * [2026-12-05] 后台管理员查看全部客服会话（不按客服账号过滤）
+	 */
+	public List<MessageUser> cacheGetMessageUserPageAll(int pageNo, int pageSize);
+
 	public OnlineChatMessage saveSend(String partyId, String type, String send_receive, String content,
 			String username);
+
+	/**
+	 * 发送消息（支持引用回复）
+	 */
+	public OnlineChatMessage saveSend(String partyId, String type, String send_receive, String content,
+			String username, String quoteId, String quoteContent);
+
+	/**
+	 * 标记某个会话中客服发出的消息为已读（用户端打开/轮询聊天时调用）
+	 * 
+	 * @param userKey partyId 或游客 IP
+	 */
+	public void markRead(String userKey);
+
+	/**
+	 * 保存用户输入草稿（后台客服可实时查看）
+	 * 
+	 * @param userKey partyId 或游客 IP
+	 * @param draft   草稿原文（空字符串表示清空）
+	 */
+	public void saveDraft(String userKey, String draft);
+
+	/**
+	 * 获取用户输入草稿状态（typing/draft/draftZh/lang/ts）
+	 */
+	public java.util.Map<String, Object> getDraft(String userKey);
+
+	/**
+	 * 保存草稿的中文翻译缓存（仅当当前草稿与 draft 一致时生效）
+	 */
+	public void saveDraftTranslation(String userKey, String draft, String draftZh, String lang);
 
 	/*
 	 * 创建一个对话，如果已经存在则将对话更新到首位

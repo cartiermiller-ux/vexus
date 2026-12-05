@@ -12,7 +12,7 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="#0b0d2c">
         <link rel="apple-touch-icon" href="./img/App.png">
         <script defer="defer" src="/wap/js/chunk-vendors.79aeb317933119fb.js"></script>
-        <script defer="defer" src="/wap/js/app.b1f9f5578f88f56a.js?v=20261203a"></script>
+        <script defer="defer" src="/wap/js/app.b1f9f5578f88f56a.js?v=20261204a"></script>
         <link href="/wap/css/chunk-vendors.148c7aab.css" rel="stylesheet">
         <link href="/wap/css/app.8a5177d8.css" rel="stylesheet">
     <style>.swiper-container .swiper-wrapper{transition-timing-function:linear!important;}</style>
@@ -20,7 +20,55 @@
         /* [2026-11-29] 修复矿机/理财购买页「全部」按钮在长币种名（如长期币种名）下被挤成一上一下（竖排换行） */
         .colorMain.pl-10 { white-space: nowrap !important; flex-shrink: 0 !important; }
         .inputBackground1 .w-180.flex { width: auto !important; min-width: 11.25rem; flex-shrink: 0 !important; }
-    </style></head>
+    </style><style id="vexus-hide-kyc-step">.steps > .step:nth-child(3){display:none!important}.steps > .line:nth-child(4){display:none!important}.steps > .line:nth-child(2){width:auto!important;flex:1 1 auto!important}.stepsText > div:nth-child(2){display:none!important}.stepsText > div:first-child,.stepsText > div:nth-child(3){width:50%!important}</style><style id="vx-compact-history-style">
+.vx-compact-history{padding:6px 8px!important;margin:6px 0!important;border-radius:8px!important}
+.vx-compact-history>div{margin:1px 0!important;padding:1px 0!important;min-height:0!important;height:auto!important;line-height:1.3!important}
+.vx-compact-history>div>div{margin:1px 0!important;padding:1px 0!important;min-height:0!important}
+.vx-compact-history span,.vx-compact-history div{font-size:12px!important;line-height:1.35!important}
+.vx-compact-history .vx-compact-head{font-size:13px!important}
+
+/* [2026-12-04] 交割历史仓位卡片紧凑化（按组件 data-v 定位，任何语言均生效） */
+.position[data-v-23253c1c]{padding:4px 8px!important;margin:4px 0!important}
+.position[data-v-23253c1c] .position-padding{padding:6px 10px!important;margin:6px 0!important;border-radius:8px!important}
+.position[data-v-23253c1c] .position-div1{margin-top:3px!important;line-height:1.25!important}
+.position[data-v-23253c1c] .position-text1,
+.position[data-v-23253c1c] .position-text2,
+.position[data-v-23253c1c] .position-text3{font-size:12px!important;line-height:1.3!important}
+.position[data-v-23253c1c] .position-tag-style{font-size:11px!important;padding:2px 8px!important;margin-right:8px!important}
+.position[data-v-23253c1c] .position-tag-title{font-size:13px!important;margin-right:6px!important}
+.position[data-v-23253c1c] .position-tag-title2{font-size:12px!important}
+.position[data-v-23253c1c] .position-tag-img{margin-left:6px!important;width:1.6rem!important;height:1.2rem!important}
+.position[data-v-23253c1c] .position-tag{margin-bottom:4px!important}
+.position[data-v-23253c1c] .bgDark{margin-top:8px!important}
+
+/* [2026-12-05] 历史仓位：取消卡片，改为纯文本行 + 分割线（更紧凑，不挤） */
+.position[data-v-23253c1c]{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;overflow:visible!important;}
+.position-padding[data-v-23253c1c]{background:transparent!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;box-shadow:none!important;padding:8px 2px 9px!important;margin:0!important;overflow:visible!important;}
+.position .position-padding[data-v-23253c1c] .position-div1{margin:2px 0 0!important;padding:0!important;float:none!important;width:100%!important;display:flex!important;align-items:baseline!important;justify-content:space-between!important;line-height:1.3!important;}
+.position .position-padding[data-v-23253c1c] .position-div1 .position-text1,
+.position .position-padding[data-v-23253c1c] .position-div1 .position-text2,
+.position .position-padding[data-v-23253c1c] .position-div1 .position-text3{float:none!important;font-size:12px!important;line-height:1.3!important;}
+.position .position-padding[data-v-23253c1c] .position-div1 .position-text1{color:#9aa4b2!important;flex:0 0 auto!important;}
+.position .position-padding[data-v-23253c1c] .position-div1 .position-text2{text-align:right!important;flex:1 1 auto!important;margin-left:12px!important;}
+.position .position-padding[data-v-23253c1c] .position-tag{margin:0 0 3px!important;display:flex!important;align-items:center!important;}
+.position .position-padding[data-v-23253c1c] .position-tag-style{font-size:11px!important;padding:1px 6px!important;margin-right:6px!important;border-radius:3px!important;}
+.position .position-padding[data-v-23253c1c] .position-tag-title{font-size:12px!important;margin-right:5px!important;}
+.position .position-padding[data-v-23253c1c] .position-tag-title2{font-size:11px!important;}
+.position .position-padding[data-v-23253c1c] .position-tag-img{display:none!important;}
+.position .position-padding[data-v-23253c1c] .bgDark{display:none!important;height:0!important;margin:0!important;}
+
+/* [2026-12-05] 历史仓位纯文本行（提高优先级，覆盖旧紧凑卡片规则） */
+.position[data-v-23253c1c][data-v-23253c1c]{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;overflow:visible!important;}
+.position[data-v-23253c1c][data-v-23253c1c] .position-padding[data-v-23253c1c]{background:transparent!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;box-shadow:none!important;padding:7px 2px 8px!important;margin:0!important;overflow:visible!important;}
+
+/* [2026-12-05] 修复交割详情弹窗底部按钮不对称/右侧溢出被裁切 */
+.popup-delivery[data-v-16875719]{width:calc(100vw - 40px)!important;max-width:700px!important;box-sizing:border-box!important;}
+.popup-delivery[data-v-16875719] div.flex.justify-between.text-white{padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important;}
+.popup-delivery[data-v-16875719] p.btn-close,
+.popup-delivery[data-v-16875719] p.btn-close + p{width:auto!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;margin-right:0!important;box-sizing:border-box!important;white-space:nowrap!important;}
+.popup-delivery[data-v-16875719] p.btn-close{margin-right:10px!important;}
+.popup-delivery[data-v-16875719] p.btn-close + p{display:flex!important;align-items:center!important;justify-content:center!important;}
+</style></head>
     <body>
         <noscript>
             <strong>We're sorry but Vexus doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
@@ -31,5 +79,494 @@
 <script src="/js/vexus-auto-i18n.js?v=20261125" defer></script>
 <script src="/js/vexus-kyc-clean.js?v=20261154" defer></script>
 <script src="/js/vexus-lang-flags.js?v=20261154" defer></script>
+<script src="/js/vexus-stability.js?v=20261210"></script>
+<script id="vexus-wap-kyc-skip">
+(function(){
+  try{
+    var prev = location.hash || '';
+    function starts(v, p){ return v.indexOf(p) === 0; }
+    function check(){
+      var now = location.hash || '';
+      /* 注册流程内（账号注册→邮箱/手机验证→设置资金密码）进入「实名认证」页时直接跳过，
+         进入下一步（注册成功/去交易）。站内其它入口的实名认证页不受影响。 */
+      var fromRegFlow = starts(prev, '#/register') || starts(prev, '#/verify') || starts(prev, '#/setFond');
+      if (fromRegFlow && starts(now, '#/identity')) {
+        prev = '#/finish';
+        location.hash = '#/finish';
+        return;
+      }
+      prev = now;
+    }
+    window.addEventListener('hashchange', check);
+    setInterval(function(){ if (location.hash !== prev) check(); }, 300);
+  }catch(e){}
+})();
+</script><script id="vexus-local-time">
+(function(){
+  if (window.__vexusLocalTime) return;
+  window.__vexusLocalTime = true;
+  /* [2026-12-05] 页面时间统一显示为欧洲时区 Europe/Berlin（CET/CEST，自动夏令时）。
+     支持：yyyy-MM-dd HH:mm(:ss) 与 聊天时间 MM-dd HH:mm(:ss)，原始值为北京时间(UTC+8)。 */
+  var RE_FULL = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
+  var RE_SHORT = /^(\d{2})-(\d{2})[ ](\d{2}):(\d{2})(?::(\d{2}))?$/;
+  var done = new WeakSet();
+  var DTF = null;
+  try {
+    DTF = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  } catch (e) { DTF = null; }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function euOffset(utcMs){
+    var d = new Date(utcMs), y = d.getUTCFullYear();
+    function lastSundayUTC(year, month){
+      var last = new Date(Date.UTC(year, month + 1, 0));
+      return Date.UTC(year, month, last.getUTCDate() - last.getUTCDay(), 1, 0, 0);
+    }
+    var start = lastSundayUTC(y, 2), end = lastSundayUTC(y, 9);
+    return (utcMs >= start && utcMs < end) ? 120 : 60;
+  }
+  function fmtEU(utcMs, withSec, shortFmt){
+    if (DTF) {
+      try {
+        var parts = DTF.formatToParts(new Date(utcMs)), p = {};
+        for (var i = 0; i < parts.length; i++) p[parts[i].type] = parts[i].value;
+        var hh = (p.hour === '24') ? '00' : p.hour;
+        if (shortFmt) return p.day + '.' + p.month + ' ' + hh + ':' + p.minute + (withSec ? ':' + p.second : '');
+        return p.day + '.' + p.month + '.' + p.year + ' ' + hh + ':' + p.minute + (withSec ? ':' + p.second : '');
+      } catch (e) {}
+    }
+    var d2 = new Date(utcMs + euOffset(utcMs) * 60000);
+    if (shortFmt) return pad(d2.getUTCDate()) + '.' + pad(d2.getUTCMonth() + 1) + ' ' +
+           pad(d2.getUTCHours()) + ':' + pad(d2.getUTCMinutes()) + (withSec ? ':' + pad(d2.getUTCSeconds()) : '');
+    return pad(d2.getUTCDate()) + '.' + pad(d2.getUTCMonth() + 1) + '.' + d2.getUTCFullYear() + ' ' +
+           pad(d2.getUTCHours()) + ':' + pad(d2.getUTCMinutes()) + (withSec ? ':' + pad(d2.getUTCSeconds()) : '');
+  }
+  function convert(node){
+    try{
+      if (!node || !node.nodeValue || done.has(node)) return;
+      var raw = node.nodeValue, t = raw.trim(), utc = null, withSec = false, shortFmt = false;
+      var m = RE_FULL.exec(t);
+      if (m) {
+        utc = Date.UTC(+m[1], +m[2]-1, +m[3], +m[4]-8, +m[5], +(m[6] || 0));
+        withSec = !!m[6];
+      } else {
+        m = RE_SHORT.exec(t);
+        if (!m) return;
+        var y = new Date().getUTCFullYear();
+        var bj = Date.UTC(y, +m[1]-1, +m[2], +m[3]-8, +m[4], +(m[5] || 0));
+        if (bj > Date.now() + 36*3600*1000) bj = Date.UTC(y-1, +m[1]-1, +m[2], +m[3]-8, +m[4], +(m[5] || 0));
+        utc = bj; withSec = !!m[5]; shortFmt = true;
+      }
+      var out = fmtEU(utc, withSec, shortFmt);
+      if (out === t) { done.add(node); return; }
+      node.nodeValue = raw.replace(t, out);
+      done.add(node);
+    }catch(e){}
+  }
+  function walk(root){
+    try{
+      if (!root) return;
+      if (root.nodeType === 3) { convert(root); return; }
+      if (root.nodeType !== 1) return;
+      var tag = root.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'OPTION' || tag === 'SELECT') return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n;
+      while ((n = w.nextNode())) convert(n);
+    }catch(e){}
+  }
+  function boot(){
+    walk(document.body);
+    try {
+      if (window.MutationObserver) {
+        new MutationObserver(function(muts){
+          for (var i = 0; i < muts.length; i++) {
+            var nodes = muts[i].addedNodes || [];
+            for (var j = 0; j < nodes.length; j++) walk(nodes[j]);
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+    setInterval(function(){ walk(document.body); }, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script><script id="vx-compact-history-script">
+(function(){
+  function compact(){
+    try{
+      var all=document.querySelectorAll('div');
+      var hits=[];
+      for(var i=0;i<all.length;i++){
+        var t=all[i].innerText||'';
+        var hasT=(t.indexOf('交割时间')>=0||t.indexOf('Delivery time')>=0||t.indexOf('Lieferzeit')>=0||t.indexOf('Heure de livraison')>=0||t.indexOf('Tempo di consegna')>=0||t.indexOf('Hora de entrega')>=0||t.indexOf('Kho giao')>=0);var hasP=(t.indexOf('购买价')>=0||t.indexOf('Purchase price')>=0||t.indexOf('Kaufpreis')>=0||t.indexOf("Prix d'achat")>=0||t.indexOf('Prezzo di acquisto')>=0||t.indexOf('Precio de compra')>=0||t.indexOf('Gia mua')>=0);var hasN=(t.indexOf('数量')>=0||t.indexOf('Number')>=0||t.indexOf('Anzahl')>=0||t.indexOf('Nombre')>=0||t.indexOf('Numero')>=0||t.indexOf('Numero')>=0||t.indexOf('So luong')>=0);if(hasT && hasP && hasN && all[i].offsetHeight>80){
+          hits.push(all[i]);
+        }
+      }
+      for(var j=0;j<hits.length;j++){
+        var n=hits[j], childHit=false;
+        for(var k=0;k<n.children.length;k++){
+          var c=n.children[k];
+          if(c.nodeType===1){
+            var ct=c.innerText||'';
+            if(ct.indexOf('交割时间')>=0 && ct.indexOf('购买价')>=0){childHit=true;break;}
+          }
+        }
+        if(!childHit && !n.classList.contains('vx-compact-history')) n.classList.add('vx-compact-history');
+      }
+    }catch(e){}
+  }
+  setInterval(compact,800);
+  if(document.readyState!=='loading') compact(); else document.addEventListener('DOMContentLoaded',compact);
+})();
+</script><script id="vx-chat-draft-bridge">
+/* [2026-12-05] H5 在线客服：输入框草稿实时上报后台（纯不可见逻辑，不改任何可见 UI/交互） */
+(function(){
+  if (window.__vxChatDraftBridge) return;
+  window.__vxChatDraftBridge = true;
+  try{
+    /* [2026-12-05] 复用白名单接口 send.action：type=draft 只保存草稿、不发消息（游客/登录都可用）；
+       原 draft.action 不在游客白名单内，故统一走 send.action。 */
+    var API = '/api/newOnlinechat!send.action';
+    var DEBOUNCE_MS = 1300;     /* 输入停顿 1.3 秒后上报 */
+    var MIN_INTERVAL_MS = 1100; /* 节流：两次上报至少间隔 1.1 秒 */
+    var MAX_TEXT = 500;         /* 防止 URL 过长（草稿只用于后台预览） */
+
+    var st = {
+      timer: null,        /* 输入 debounce 定时器 */
+      pendingText: null,  /* 被节流推迟的文本 */
+      pendingTimer: null,
+      lastText: null,     /* 最近一次已提交的文本；null=从未上报 */
+      lastAt: 0,
+      input: null
+    };
+
+    function nowMs(){ try{ return Date.now ? Date.now() : new Date().getTime(); }catch(e){ return 0; } }
+
+    /* ---------- 1. 判定是否为在线客服聊天输入框（仅结构性特征，不依赖框架内部对象） ---------- */
+    function isChatInput(el){
+      try{
+        if (!el || el.nodeType !== 1) return false;
+        var tag = el.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') return false;
+        if (tag === 'INPUT'){
+          var t = String(el.getAttribute('type') || 'text').toLowerCase();
+          if (t !== 'text' && t !== 'search') return false;
+        }
+        /* 首选：客服组件容器 .localKefu（webpack chunk 渲染的固定容器） */
+        if (el.closest && el.closest('.localKefu')) return true;
+        /* 兜底：多语言 placeholder + 客服/聊天容器特征 */
+        var ph = String(el.getAttribute('placeholder') || '');
+        var phHit = /请输入.*(消息|信息|内容)|enter\s+your\s+message|your\s+message|Nachricht|mensaje|messaggio|mensagem|wiadomo|tin\s+nh|nh\u1eadp/i.test(ph);
+        if (!phHit) return false;
+        var box = el.closest ? el.closest('.service-box, [class*="kefu"], [class*="Kefu"], [class*="chat"]') : null;
+        return !!box;
+      }catch(e){ return false; }
+    }
+
+    /* ---------- 2. 读取登录 token（Vuex 持久化在 localStorage；游客读不到则不传） ---------- */
+    function pickToken(obj, depth, seen){
+      try{
+        if (!obj || typeof obj !== 'object' || depth > 5) return '';
+        if (seen){
+          if (seen.indexOf(obj) >= 0) return '';
+          seen.push(obj);
+        }
+        var names = ['token','session_token','sessionToken','access_token','accessToken','chatToken','chat_token'];
+        for (var i = 0; i < names.length; i++){
+          var v = obj[names[i]];
+          if (typeof v === 'string' && v.length >= 8 && v.length <= 256) return v;
+        }
+        for (var k in obj){
+          if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+          var c = obj[k];
+          if (c && typeof c === 'object'){
+            var r = pickToken(c, depth + 1, seen);
+            if (r) return r;
+          }
+        }
+      }catch(e){}
+      return '';
+    }
+    function getToken(){
+      var token = '';
+      try{
+        var stores = [];
+        try{ if (window.localStorage) stores.push(window.localStorage); }catch(e){}
+        try{ if (window.sessionStorage) stores.push(window.sessionStorage); }catch(e){}
+        /* 优先明确位置：localStorage 里的 vuex -> user.userInfo.token / user.token / token */
+        for (var s = 0; s < stores.length && !token; s++){
+          try{
+            var vuex = stores[s].getItem('vuex');
+            if (vuex && vuex.charAt(0) === '{'){
+              var obj = null;
+              try{ obj = JSON.parse(vuex); }catch(e){}
+              if (obj){
+                var user = obj.user || obj.User || null;
+                var info = user && (user.userInfo || user.userinfo || user.userInfo || null);
+                if (info && typeof info.token === 'string' && info.token.length >= 8) token = info.token;
+                if (!token && user && typeof user.token === 'string' && user.token.length >= 8) token = user.token;
+                if (!token && typeof obj.token === 'string' && obj.token.length >= 8) token = obj.token;
+                if (!token) token = pickToken(obj, 0, []);
+              }
+            }
+          }catch(e){}
+        }
+        /* 其次：token 命名的存储键（排除明显非 token 的 JSON/空值） */
+        if (!token){
+          for (var s2 = 0; s2 < stores.length && !token; s2++){
+            try{
+              var store = stores[s2];
+              for (var i = 0; i < store.length; i++){
+                var key = String(store.key(i) || '');
+                if (!/token/i.test(key)) continue;
+                var raw = String(store.getItem(key) || '').trim();
+                if (!raw) continue;
+                if (raw.charAt(0) === '"'){ try{ raw = JSON.parse(raw); }catch(e){} }
+                if (typeof raw === 'string' && raw.length >= 8 && raw.length <= 256 && raw.indexOf('{') < 0) token = raw;
+              }
+            }catch(e){}
+          }
+        }
+        /* 最后：cookie 里的 token */
+        if (!token){
+          try{
+            var cs = String(document.cookie || '').split(';');
+            for (var j = 0; j < cs.length; j++){
+              var m = /^\s*token\s*=\s*([^;]+)/i.exec(cs[j]);
+              if (m && m[1] && m[1].length >= 8){ token = decodeURIComponent(m[1]); break; }
+            }
+          }catch(e){}
+        }
+      }catch(e){}
+      return token || '';
+    }
+
+    function buildUrl(text){
+      var url = API + '?type=draft&content=' + encodeURIComponent(text);
+      try{
+        var token = getToken();
+        if (token) url += '&token=' + encodeURIComponent(token);
+      }catch(e){}
+      url += '&_t=' + nowMs();
+      return url;
+    }
+
+    /* ---------- 3. 真正发请求：失败全部静默，绝不影响聊天 ---------------- */
+    function submit(text){
+      try{
+        text = (text == null ? '' : String(text));
+        if (text.length > MAX_TEXT) text = text.slice(0, MAX_TEXT);
+        if (st.lastText === text) return;
+        st.lastText = text;
+        st.lastAt = nowMs();
+        var url = buildUrl(text);
+        try{
+          if (window.fetch){
+            window.fetch(url, { method: 'GET', cache: 'no-store', credentials: 'same-origin', keepalive: true })
+              .then(function(r){ try{ return r.text(); }catch(e){} })
+              .then(function(){})
+              .catch(function(){});
+            return;
+          }
+        }catch(e){}
+        try{ var im = new Image(); im.onload = im.onerror = function(){}; im.src = url; }catch(e){}
+      }catch(e){}
+    }
+
+    function report(text){
+      try{
+        text = (text == null ? '' : String(text));
+        if (text.length > MAX_TEXT) text = text.slice(0, MAX_TEXT);
+        if (st.lastText === text) return;     /* 相同文本不重复上报 */
+        var t = nowMs();
+        if (t - st.lastAt >= MIN_INTERVAL_MS){
+          submit(text);
+          return;
+        }
+        /* 节流窗口内：记录最新文本，窗口结束后补发 */
+        st.pendingText = text;
+        if (!st.pendingTimer){
+          st.pendingTimer = setTimeout(function(){
+            try{
+              st.pendingTimer = null;
+              var p = st.pendingText;
+              st.pendingText = null;
+              if (p !== null && p !== st.lastText) submit(p);
+            }catch(e){}
+          }, MIN_INTERVAL_MS - (t - st.lastAt) + 30);
+        }
+      }catch(e){}
+    }
+
+    /* ---------- 4. 输入监听（document 级委托，天然兼容 SPA 动态渲染） ---------- */
+    function scheduleInput(el){
+      try{
+        st.input = el;
+        if (st.timer){ clearTimeout(st.timer); st.timer = null; }
+        st.timer = setTimeout(function(){
+          st.timer = null;
+          try{
+            var cur = st.input;
+            if (!cur || !isChatInput(cur)) return;
+            if (!document.body || !document.body.contains(cur)) return;
+            var val = String(cur.value == null ? '' : cur.value);
+            if (val) report(val);
+          }catch(e){}
+        }, DEBOUNCE_MS);
+      }catch(e){}
+    }
+
+    function onInput(ev){
+      try{
+        var el = ev.target;
+        if (!isChatInput(el)) return;
+        var composing = false;
+        try{ composing = !!(ev.isComposing || el.composing); }catch(e){}
+        if (composing) return;   /* 输入法组词中间态不上报，组词结束会有新的 input 事件 */
+        var val = String(el.value == null ? '' : el.value);
+        if (!val){
+          /* 输入清空：立即上报空 */
+          if (st.timer){ clearTimeout(st.timer); st.timer = null; }
+          st.input = el;
+          report('');
+          return;
+        }
+        scheduleInput(el);
+      }catch(e){}
+    }
+
+    /* ---------- 5. 发送动作：点击发送图标 / Enter 后清空草稿 ---------- */
+    function isSendClick(ev){
+      try{
+        var t = ev.target;
+        if (!t || t.nodeType !== 1) return false;
+        var box = t.closest ? t.closest('.localKefu') : null;
+        if (!box) return false;
+        if (t.closest && t.closest('.van-uploader')) return false;   /* 图片上传按钮不算发送 */
+        var bar = t.closest('.bottom');
+        if (!bar) return false;
+        if (t.tagName === 'IMG') return true;                        /* 发送图标是 .bottom 内 img */
+        return !!(t.closest && t.closest('[class*="send"]'));
+      }catch(e){ return false; }
+    }
+    function onDocClick(ev){
+      try{
+        if (!isSendClick(ev)) return;
+        if (st.timer){ clearTimeout(st.timer); st.timer = null; }
+        report('');   /* 发送后立即清空后台草稿（失败静默） */
+      }catch(e){}
+    }
+    function onKeyDown(ev){
+      try{
+        if (ev.key && ev.key !== 'Enter') return;
+        if (!ev.key && ev.keyCode !== 13) return;
+        var el = ev.target;
+        if (!isChatInput(el)) return;
+        /* 本客户端 Enter 不直接发送：仅当输入框随后被清空（确已发出）时清空草稿 */
+        setTimeout(function(){
+          try{
+            var cur = st.input || el;
+            if (!document.body || !document.body.contains(cur)){ report(''); return; }
+            if (String(cur.value == null ? '' : cur.value) === '') report('');
+          }catch(e){}
+        }, 150);
+      }catch(e){}
+    }
+
+    /* ---------- 6. 路由离开 / 页面卸载：上报空草稿（beacon/keepalive 保证送达） ---------- */
+    function clearNow(){
+      try{
+        if (st.timer){ clearTimeout(st.timer); st.timer = null; }
+        if (st.pendingTimer){ clearTimeout(st.pendingTimer); st.pendingTimer = null; st.pendingText = null; }
+        st.input = null;
+        if (st.lastText === null || st.lastText === '') return;   /* 没上报过非空草稿，无需清 */
+        st.lastText = '';
+        st.lastAt = nowMs();
+        var url = buildUrl('');
+        try{
+          if (window.navigator && navigator.sendBeacon && navigator.sendBeacon(url)) return;
+        }catch(e){}
+        try{
+          if (window.fetch){
+            window.fetch(url, { method: 'GET', cache: 'no-store', credentials: 'same-origin', keepalive: true }).catch(function(){});
+            return;
+          }
+        }catch(e){}
+        try{ var im = new Image(); im.onload = im.onerror = function(){}; im.src = url; }catch(e){}
+      }catch(e){}
+    }
+
+    document.addEventListener('input', onInput, true);
+    document.addEventListener('compositionstart', function(){}, true);
+    document.addEventListener('click', onDocClick, true);
+    document.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('hashchange', clearNow, false);
+    window.addEventListener('popstate', clearNow, false);
+    window.addEventListener('pagehide', clearNow, false);
+    /* bfcache 恢复：若输入框仍有内容则补报一次 */
+    window.addEventListener('pageshow', function(){
+      try{
+        setTimeout(function(){
+          try{
+            var box = document.querySelector('.localKefu');
+            if (!box) return;
+            var ins = box.querySelectorAll('input[type="text"], input:not([type]), textarea');
+            for (var i = 0; i < ins.length; i++){
+              var v = String(ins[i].value == null ? '' : ins[i].value);
+              if (v){ report(v); return; }
+            }
+          }catch(e){}
+        }, 300);
+      }catch(e){}
+    }, false);
+  }catch(e){}
+})();
+</script>
+
+<script id="vx-futures-nolimit-hint">
+(function(){
+  if (window.__vxNoLimitHint) return;
+  window.__vxNoLimitHint = true;
+  /* [2026-12-05] 交割合约：隐藏“最低买入/最小金额”提示（下单最低金额限制已取消） */
+  var MIN_RE = /(最少|最小金额|最低买入|Minimum|Min\.?\s*(amount|buy)?|Lowest\s+buy|最少最小金额)/i;
+  function fix(){
+    try{
+      var inputs = document.querySelectorAll('input');
+      for (var i = 0; i < inputs.length; i++) {
+        var el = inputs[i];
+        var ph = el.getAttribute('placeholder') || '';
+        if (ph && MIN_RE.test(ph) && /\d/.test(ph)) {
+          var zh = /^zh/i.test(document.documentElement.lang || navigator.language || '') ||
+                   (document.body && /[\u4E00-\u9FFF]/.test((document.body.innerText || '').slice(0, 400)));
+          el.setAttribute('placeholder', zh ? '请输入金额' : 'Enter amount');
+        }
+      }
+      var nodes = document.querySelectorAll('div,span,p,li,a,label');
+      for (var j = 0; j < nodes.length; j++) {
+        var n = nodes[j];
+        if (n.children && n.children.length) continue;
+        var t = (n.textContent || '').trim();
+        if (!t || t.length > 60) continue;
+        if (/最低买入|最小金额|Minimum\s*(Buy|Purchase|Amount)|Lowest\s+buy|最少最小金额/i.test(t)) {
+          var row = (n.closest && n.closest('.order-title-item')) || n.parentElement;
+          if (row) row.style.display = 'none';
+        }
+      }
+    } catch (e) {}
+  }
+  function boot(){
+    fix();
+    try {
+      var mo = new MutationObserver(fix);
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) {}
+    setInterval(fix, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
 </body>
 </html>

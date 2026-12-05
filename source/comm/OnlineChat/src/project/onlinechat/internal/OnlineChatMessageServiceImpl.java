@@ -49,6 +49,10 @@ public class OnlineChatMessageServiceImpl implements OnlineChatMessageService {
 	
 	private Map<String, List<OnlineChatMessage>> cahce_chat = new ConcurrentHashMap<String, List<OnlineChatMessage>>();
 
+	/** [2026-12-05] 客户输入草稿（后台客服实时展示用），key=partyId 或游客IP */
+	private Map<String, Object[]> cahce_draft = new ConcurrentHashMap<String, Object[]>();
+	/* cahce_draft value 结构: [0]=draft原文(String), [1]=时间戳(Long), [2]=中文译文(String), [3]=源语言(String) */
+
 	/**
 	 * @param messageId
 	 * @param pageSize
@@ -96,6 +100,17 @@ public class OnlineChatMessageServiceImpl implements OnlineChatMessageService {
 	}
 
 	@Override
+	public List<MessageUser> cacheGetMessageUserPageAll(int pageNo, int pageSize) {
+		List<MessageUser> list = new ArrayList<MessageUser>(cahce_user.values());
+		List<MessageUser> result = new ArrayList<MessageUser>();
+		for (MessageUser user : list) {
+			if (user.getDelete_status() == -1) continue;
+			result.add(user);
+		}
+		Collections.sort(result);
+		return result;
+	}
+
 	public List<MessageUser> cacheGetMessageUserPage(int pageNo, int pageSize, String username) {
 		List<MessageUser> list = new ArrayList<MessageUser>(cahce_user.values());
 		List<MessageUser> result = new ArrayList<MessageUser>();
@@ -111,6 +126,11 @@ public class OnlineChatMessageServiceImpl implements OnlineChatMessageService {
 
 	@Override
 	public OnlineChatMessage saveSend(String partyId, String type, String send_receive, String content,String username) {
+		return saveSend(partyId, type, send_receive, content, username, null, null);
+	}
+
+	@Override
+	public OnlineChatMessage saveSend(String partyId, String type, String send_receive, String content,String username, String quoteId, String quoteContent) {
 		OnlineChatMessage onlineChatMessage = new OnlineChatMessage();
 		onlineChatMessage.setPartyId(partyId);
 		onlineChatMessage.setType(type);
@@ -118,6 +138,8 @@ public class OnlineChatMessageServiceImpl implements OnlineChatMessageService {
 		onlineChatMessage.setContent(content);
 		onlineChatMessage.setCreateTime(new Date());
 		onlineChatMessage.setUsername(username);
+		onlineChatMessage.setQuote_id(quoteId);
+		onlineChatMessage.setQuote_content(quoteContent);
 
 		//存库
 		ApplicationUtil.executeInsert(onlineChatMessage);
@@ -462,6 +484,87 @@ public class OnlineChatMessageServiceImpl implements OnlineChatMessageService {
 		}
 	}
 
+	@Override
+	public void markRead(String userKey) {
+		if (StringUtils.isEmptyString(userKey)) return;
+		try {
+			List<OnlineChatMessage> list = cahce_chat.get(userKey);
+			if (list == null) return;
+			Date now = new Date();
+			for (OnlineChatMessage message : list) {
+				if ("receive".equals(message.getSend_receive()) && message.getRead_status() == 0
+						&& message.getDelete_status() != -1) {
+					message.setRead_status(1);
+					message.setRead_time(now);
+					try {
+						ApplicationUtil.executeUpdate(message);
+					} catch (Throwable t) {
+						// 单条更新失败不影响其它消息
+					}
+				}
+			}
+		} catch (Throwable t) {
+			// 不影响主流程
+		}
+	}
+
+	@Override
+	public void saveDraft(String userKey, String draft) {
+		if (StringUtils.isEmptyString(userKey)) return;
+		try {
+			if (StringUtils.isEmptyString(draft)) {
+				cahce_draft.put(userKey, new Object[] { "", System.currentTimeMillis(), "", "" });
+			} else {
+				Object[] old = cahce_draft.get(userKey);
+				String zh = "";
+				String lang = "";
+				if (old != null && draft.equals(old[0])) {
+					zh = old[2] == null ? "" : old[2].toString();
+					lang = old[3] == null ? "" : old[3].toString();
+				}
+				cahce_draft.put(userKey, new Object[] { draft, System.currentTimeMillis(), zh, lang });
+			}
+		} catch (Throwable t) {
+		}
+	}
+
+	@Override
+	public Map<String, Object> getDraft(String userKey) {
+		Map<String, Object> result = new HashMap<String, Object>();
+		result.put("typing", false);
+		result.put("draft", "");
+		result.put("draft_zh", "");
+		result.put("lang", "");
+		result.put("ts", 0L);
+		try {
+			Object[] info = cahce_draft.get(userKey);
+			if (info == null) return result;
+			String draft = info[0] == null ? "" : info[0].toString();
+			long ts = info[1] == null ? 0L : Long.valueOf(info[1].toString());
+			boolean typing = !StringUtils.isEmptyString(draft) && (System.currentTimeMillis() - ts) < 8000L;
+			result.put("typing", typing);
+			result.put("draft", draft);
+			result.put("draft_zh", info[2] == null ? "" : info[2].toString());
+			result.put("lang", info[3] == null ? "" : info[3].toString());
+			result.put("ts", ts);
+		} catch (Throwable t) {
+		}
+		return result;
+	}
+
+	@Override
+	public void saveDraftTranslation(String userKey, String draft, String draftZh, String lang) {
+		try {
+			Object[] info = cahce_draft.get(userKey);
+			if (info == null) return;
+			String current = info[0] == null ? "" : info[0].toString();
+			if (!current.equals(draft)) return;
+			Object[] updated = new Object[] { current, info[1], draftZh == null ? "" : draftZh, lang == null ? "" : lang };
+			cahce_draft.put(userKey, updated);
+		} catch (Throwable t) {
+		}
+	}
+
 	public OnlineChatMessage getMessageById(String messageId) {
 		return  ApplicationUtil.executeGet(messageId, OnlineChatMessage.class);
 	}
@@ -482,6 +585,8 @@ public class OnlineChatMessageServiceImpl implements OnlineChatMessageService {
 		}
 		
 		onlineChatMessage.setDelete_status(-1);
+		onlineChatMessage.setRead_status(0);
+		onlineChatMessage.setRead_time(null);
 		ApplicationUtil.executeUpdate(onlineChatMessage);
 		
 		List<OnlineChatMessage> list = cahce_chat.get(userKey);

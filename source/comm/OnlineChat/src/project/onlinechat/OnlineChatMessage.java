@@ -48,6 +48,30 @@ public class OnlineChatMessage extends EntityObject implements Comparable<Online
 	@Column(name="DELETE_STATUS")
 	private int delete_status=0;
 	
+	/**
+	 * 已读状态：0 未读，1 已读（客服发出的消息被用户端读取后置 1）
+	 */
+	@Column(name="READ_STATUS")
+	private int read_status = 0;
+
+	/**
+	 * 已读时间
+	 */
+	@Column(name="READ_TIME")
+	private Date read_time;
+
+	/**
+	 * 引用的消息ID
+	 */
+	@Column(name="QUOTE_ID")
+	private String quote_id;
+
+	/**
+	 * 引用的消息内容（冗余保存，便于两侧展示）
+	 */
+	@Column(name="QUOTE_CONTENT")
+	private String quote_content;
+
 	private static final long serialVersionUID = -4999012202564084751L;
 
 	public String getPartyId() {
@@ -131,5 +155,37 @@ public class OnlineChatMessage extends EntityObject implements Comparable<Online
 
 	public void setDelete_status(int delete_status) {
 		this.delete_status = delete_status;
+	}
+
+	public int getRead_status() {
+		return read_status;
+	}
+
+	public void setRead_status(int read_status) {
+		this.read_status = read_status;
+	}
+
+	public Date getRead_time() {
+		return read_time;
+	}
+
+	public void setRead_time(Date read_time) {
+		this.read_time = read_time;
+	}
+
+	public String getQuote_id() {
+		return quote_id;
+	}
+
+	public void setQuote_id(String quote_id) {
+		this.quote_id = quote_id;
+	}
+
+	public String getQuote_content() {
+		return quote_content;
+	}
+
+	public void setQuote_content(String quote_content) {
+		this.quote_content = quote_content;
 	}
 }

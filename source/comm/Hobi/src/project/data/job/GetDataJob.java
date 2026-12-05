@@ -122,7 +122,8 @@ public class GetDataJob implements Runnable {
 
 				currentValue = AdjustmentValueCache.getCurrentValue().get(realtime.getSymbol());
 
-				if (currentValue != null && currentValue != 0) {
+				if (currentValue != null && currentValue != 0
+						&& realtime.getClose() != null && realtime.getClose().doubleValue() > 0D) {
 					realtime.setClose(Arith.add(realtime.getClose(), currentValue));
 					realtime.setVolume(Arith.add(realtime.getVolume(),
 							Arith.mul(Arith.div(currentValue, realtime.getClose()), realtime.getVolume())));
@@ -136,7 +137,9 @@ public class GetDataJob implements Runnable {
 				if (null != realtimeLast) {
 					// 临时处理：正常10秒超过25%也不合理,丢弃
 					double rate = Math.abs(Arith.sub(realtime.getClose(), realtimeLast.getClose()));
-					if (null == realtimeLast || Arith.div(rate, realtimeLast.getClose()) < 0.25D) {
+					// 防护：上一笔收盘价为0(或空)时不能做除法，否则抛 ArithmeticException("/ by zero")
+					double lastClose = realtimeLast.getClose() == null ? 0D : realtimeLast.getClose().doubleValue();
+					if (lastClose <= 0D || Arith.div(rate, lastClose) < 0.25D) {
 						Double high = DataCache.getRealtimeHigh().get(symbol);
 						Double low = DataCache.getRealtimeLow().get(symbol);
 

@@ -64,6 +64,26 @@ public class NewOnlineChatController extends BaseAction {
 			String partyId = tokenService.cacheGet(token);
 			partyId = StringUtils.isNullOrEmpty(partyId) ? this.getIp() : partyId;
 			List<OnlineChatMessage> list = onlineChatMessageService.cacheGetList(message_id, 10, partyId, "user");
+			// [2026-12-05] 客户首次进入会话页：自动发送一条问候语（仅新会话，已有消息不重复发）
+			if (StringUtils.isNullOrEmpty(message_id) && list.isEmpty()) {
+				try {
+					String greeting = "您好，欢迎咨询 Vexus 在线客服，请问有什么可以帮您？";
+					if (partyId.indexOf(".") != -1 || partyId.indexOf(":") != -1) {
+						onlineChatVisitorMessageService.saveSend(partyId, "text", "receive", greeting, "VEXUS_SYSTEM");
+					} else {
+						onlineChatMessageService.saveSend(partyId, "text", "receive", greeting, "VEXUS_SYSTEM");
+					}
+					list = onlineChatMessageService.cacheGetList(message_id, 10, partyId, "user");
+				} catch (Exception ge) {
+					logger.error("greeting error:", ge);
+				}
+			}
+			// [2026-12-05] 用户端查看聊天时，标记客服消息为已读（已读回执）
+			try {
+				onlineChatMessageService.markRead(partyId);
+			} catch (Exception e1) {
+				logger.error("markRead error:", e1);
+			}
 			// 首页的时候才更新未读数
 			if (StringUtils.isNullOrEmpty(message_id)) {
 				MessageUser cacheMessageUser = onlineChatMessageService.cacheMessageUser(partyId);
@@ -90,6 +110,10 @@ public class NewOnlineChatController extends BaseAction {
 				map.put("content", content);
 				map.put("createtime", DateUtils.format(list.get(i).getCreateTime(), "MM-dd HH:mm"));
 				map.put("delete_status", list.get(i).getDelete_status());
+				// [2026-12-05] 已读状态 / 引用回复
+				map.put("read_status", list.get(i).getRead_status());
+				map.put("quote_id", list.get(i).getQuote_id());
+				map.put("quote_content", list.get(i).getQuote_content());
 				data.add(map);
 			}
 			resultObject.setData(data);
@@ -125,36 +149,96 @@ public class NewOnlineChatController extends BaseAction {
 		return resultObject;
 	}
 	
+	/**
+	 * [2026-12-05] 用户输入草稿上报（后台客服实时查看输入状态/草稿）
+	 * text 为空表示清空草稿；peek=1 时只查询不写入（自测用）
+	 */
+	@RequestMapping(action + "!draft.action")
+	public Object draft(HttpServletRequest request) {
+		ResultObject resultObject = new ResultObject();
+		try {
+			String token = request.getParameter("token");
+			String text = request.getParameter("text");
+			String peek = request.getParameter("peek");
+			String partyId = tokenService.cacheGet(token);
+			partyId = StringUtils.isNullOrEmpty(partyId) ? this.getIp() : partyId;
+			if (!StringUtils.isNullOrEmpty(text)) {
+				text = URLDecoder.decode(text.replaceAll("%(?![0-9a-fA-F]{2})", "%25").replaceAll("\\+", "%2B"), "utf-8");
+			}
+			if (!"1".equals(peek)) {
+				onlineChatMessageService.saveDraft(partyId, StringUtils.isNullOrEmpty(text) ? "" : text.trim());
+			}
+			resultObject.setData(onlineChatMessageService.getDraft(partyId));
+		} catch (Exception e) {
+			resultObject.setCode("1");
+			resultObject.setMsg("程序错误");
+			logger.error("draft error:", e);
+		}
+		return resultObject;
+	}
+
 	@RequestMapping(value = action + "!send.action")
 	public Object send(HttpServletRequest request) {
 		ResultObject resultObject = new ResultObject();
 		try {
 			String content = request.getParameter("content");
 			String type = request.getParameter("type");
+			// [2026-12-05] 草稿上报复用白名单接口：type=draft 时不发送消息，仅保存草稿（支持游客）
+			if ("draft".equals(type)) {
+				String draftText = content;
+				if (!StringUtils.isNullOrEmpty(draftText)) {
+					draftText = URLDecoder.decode(
+							draftText.replaceAll("%(?![0-9a-fA-F]{2})", "%25").replaceAll("\\+", "%2B"), "utf-8");
+				}
+				String draftToken = request.getParameter("token");
+				String draftPartyId = tokenService.cacheGet(draftToken);
+				String draftKey = StringUtils.isNullOrEmpty(draftPartyId) ? this.getIp() : draftPartyId;
+				onlineChatMessageService.saveDraft(draftKey, StringUtils.isNullOrEmpty(draftText) ? "" : draftText.trim());
+				resultObject.setData(onlineChatMessageService.getDraft(draftKey));
+				return resultObject;
+			}
 			String token = request.getParameter("token");
 			if (StringUtils.isNullOrEmpty(content.trim()) || StringUtils.isNullOrEmpty(type)) {
 				return resultObject;
 			}
-			content = URLDecoder.decode(content.replaceAll("%(?![0-9a-fA-F]{2})", "%25").replaceAll("\\+", "%2B"),"utf-8");			
+			content = URLDecoder.decode(content.replaceAll("%(?![0-9a-fA-F]{2})", "%25").replaceAll("\\+", "%2B"),"utf-8");
+			// [2026-12-05] 引用回复参数
+			String quote_id = request.getParameter("quote_id");
+			String quote_content = request.getParameter("quote_content");
+			if (!StringUtils.isNullOrEmpty(quote_content)) {
+				try {
+					quote_content = URLDecoder.decode(quote_content.replaceAll("%(?![0-9a-fA-F]{2})", "%25").replaceAll("\\+", "%2B"), "utf-8");
+				} catch (Exception e1) {
+					quote_content = null;
+				}
+			}
+			if (StringUtils.isNullOrEmpty(quote_id)) {
+				quote_id = null;
+				quote_content = null;
+			}			
 			String loginPartyId = tokenService.cacheGet(token);
 			if (StringUtils.isNullOrEmpty(loginPartyId)) {
 				if (checkVisitorIp()) {
 					return resultObject;
 				}
-				onlineChatVisitorMessageService.saveSend(this.getIp(), type, "send", content, null);
-				String aiReply = AiSupport.reply(content);
-				if (!StringUtils.isNullOrEmpty(aiReply)) {
-					onlineChatVisitorMessageService.saveSend(this.getIp(), "text", "receive", aiReply, "AI_SYSTEM");
+				onlineChatVisitorMessageService.saveSend(this.getIp(), type, "send", content, null, quote_id, quote_content);
+				// [2026-12-05] 发送后清空草稿
+				try {
+					onlineChatMessageService.saveDraft(this.getIp(), "");
+				} catch (Exception e1) {
 				}
+				// [2026-12-05] 取消 AI 自动回复
 			} else {
 				if (checkUserBlack(loginPartyId)) {
 					return resultObject;
 				}
-				onlineChatMessageService.saveSend(loginPartyId, type, "send", content, null);
-				String aiReply = AiSupport.reply(content);
-				if (!StringUtils.isNullOrEmpty(aiReply)) {
-					onlineChatMessageService.saveSend(loginPartyId, "text", "receive", aiReply, "AI_SYSTEM");
+				onlineChatMessageService.saveSend(loginPartyId, type, "send", content, null, quote_id, quote_content);
+				// [2026-12-05] 发送后清空草稿
+				try {
+					onlineChatMessageService.saveDraft(loginPartyId, "");
+				} catch (Exception e1) {
 				}
+				// [2026-12-05] 取消 AI 自动回复
 			}
 		} catch (BusinessException e) {
 			resultObject.setCode("1");

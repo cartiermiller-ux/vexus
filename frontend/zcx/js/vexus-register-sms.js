@@ -365,7 +365,7 @@ var VX_COUNTRIES = [{"c": "AF", "d": "93", "n": "Afghanistan"}, {"c": "AL", "d":
           if (data.token) { localStorage.setItem('spToken', data.token); localStorage.setItem('real_token', data.token); }
           if (data.username) localStorage.setItem('username', data.username);
         } catch (e) {}
-        setTimeout(function () { closeModal(); location.hash = '#/idSet'; }, 700);
+        setTimeout(function () { closeModal(); location.hash = '#/secureList'; }, 700);
       } else {
         btn.disabled = false;
         btn.textContent = T('register');

@@ -115,9 +115,7 @@ public class FuturesOrderServiceImpl implements FuturesOrderService {
 			throw new BusinessException(1, "请稍后再试");
 		}
 
-		if (futuresOrder.getVolume() < futuresPara.getUnit_amount()) {
-			throw new BusinessException("下单不能小于最小金额限制");
-		}
+		// [2026-12-05] 移除交割合约下单最小金额限制（用户要求取消 20/500/20000/50000 最低限制）
 		if (futuresPara.getUnit_max_amount() > 0 && futuresOrder.getVolume() > futuresPara.getUnit_max_amount()) {
 			throw new BusinessException("金额不在购买区间");
 		}

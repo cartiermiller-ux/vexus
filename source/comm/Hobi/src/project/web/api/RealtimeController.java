@@ -61,6 +61,21 @@ public class RealtimeController {
 			// 数据处理
 			List<Realtime> data = this.dataService.realtime(symbol);
 
+			// [2026-12-05] 未指定 order 时，默认按币种价格(close)由高到低排序
+			if (StringUtils.isNullOrEmpty(order)) {
+				try {
+					List<Realtime> sortList = new ArrayList<Realtime>(data);
+					sortList.sort((o1, o2) -> {
+						double p1 = o1 == null || o1.getClose() == null ? 0d : o1.getClose();
+						double p2 = o2 == null || o2.getClose() == null ? 0d : o2.getClose();
+						return Double.compare(p2, p1);
+					});
+					data = sortList;
+				} catch (Throwable t) {
+					logger.error("realtime sort error:", t);
+				}
+			}
+
 			if (!StringUtils.isNullOrEmpty(order)) {
 				List<Realtime> list_clone = new ArrayList<Realtime>();
 
